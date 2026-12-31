@@ -4,7 +4,9 @@
 
 [English](README.md) · **Español**
 
-<img src="docs/sheet_1.png" alt="Hoja numerada que convierte una ecuación de Bernoulli en lineal en siete líneas y acaba con una pregunta" width="520">
+<img src="docs/demo.gif" alt="Recreación de una llamada: la hoja numerada a la izquierda y la conversación a la derecha" width="860">
+
+<sub>Recreación con el ejemplo de este repositorio. En una llamada real se oye. <a href="docs/demo.mp4">Vídeo en MP4</a>.</sub>
 
 Claude Code ya permite [conversar por voz](https://claude.com/changelog/voice-conversations-in-claude-code). Intenté estudiar así y me perdía: leía las fórmulas en alto,
 hablaba demasiado y se contestaba sus propias preguntas. Esta skill son las reglas que salieron de esas llamadas.

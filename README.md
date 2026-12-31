@@ -6,7 +6,9 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) ![Dependencies: none](https://img.shields.io/badge/dependencies-none-2ea44f) ![Status: experimental](https://img.shields.io/badge/status-experimental-orange)
 
-<img src="docs/sheet_1.png" alt="A numbered sheet that turns a Bernoulli equation into a linear one in seven lines and ends with a question: with y cubed on the right, what would u be?" width="520">
+<img src="docs/demo.gif" alt="Re-enacted call: the numbered sheet on the left and the conversation on the right. Claude asks about line eight, the learner answers, and the sheet changes" width="860">
+
+<sub>Re-enacted with the example in this repo. A real call has sound. <a href="docs/demo.mp4">Watch as MP4</a>.</sub>
 
 Claude Code can now [hold a voice conversation](https://claude.com/changelog/voice-conversations-in-claude-code). I tried to study with it and kept getting lost: it read
 formulas out loud, talked for too long, and answered its own questions. This skill is the set of rules that came out of those calls.

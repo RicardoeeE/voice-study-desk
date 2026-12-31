@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>voice-tutor demo</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{width:1280px;height:720px;overflow:hidden;background:#f3f1ea;color:#1d1d1b;font-family:"Segoe UI",Helvetica,Arial,sans-serif;position:relative}
+.full{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 110px;background:#f3f1ea}
+.full h1{font-size:64px;line-height:1.12;letter-spacing:-1.5px;font-weight:700;max-width:1000px}
+.full p{font-size:30px;line-height:1.45;margin-top:26px;color:#55534c;max-width:980px}
+.full code{display:block;margin-top:34px;background:#1d1d1b;color:#f3f1ea;border-radius:12px;padding:22px 28px;font:26px/1.55 Consolas,Menlo,monospace}
+#scene{position:absolute;inset:0;display:grid;grid-template-columns:690px 1fr}
+#board{background:#fff;border-right:1px solid #d9d6cb;display:grid;place-items:center;position:relative}
+#board img{position:absolute;width:640px;height:660px;object-fit:contain}
+#call{padding:34px 36px 30px;display:flex;flex-direction:column}
+#bar{display:flex;align-items:center;gap:14px;font-size:20px;color:#55534c;padding-bottom:18px;border-bottom:1px solid #d9d6cb}
+#bar b{color:#1d1d1b}
+#wave{display:flex;gap:4px;align-items:center;height:28px;margin-left:auto}
+#wave i{width:5px;border-radius:3px;background:#c4512d}
+#talk{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:18px;overflow:hidden;padding-top:18px}
+.say{font-size:25px;line-height:1.38;border-radius:16px;padding:16px 20px;max-width:480px}
+.say small{display:block;font-size:16px;font-weight:600;margin-bottom:5px}
+.claude{background:#fff;border:1px solid #d9d6cb}.claude small{color:#c4512d}
+.you{background:#1f5fbf;color:#fff;align-self:flex-end}.you small{color:#d5e3fb}
+#note{font-size:16px;color:#77746a;padding-top:18px}
+</style>
+<div id="scene">
+  <div id="board"><img id="b1" src="../sheet_1.png"><img id="b2" src="../sheet_2.png"></div>
+  <div id="call"><div id="bar"><b>Voice call</b><span id="clock"></span><span id="wave"></span></div><div id="talk"></div>
+  <div id="note">Re-enacted with the example in the repo. A real call has sound.</div></div>
+</div>
+<div class="full" id="intro"><h1>Claude Code can talk now.<br>I tried to study with it and got lost.</h1><p>It read formulas out loud, talked for too long<br>and answered its own questions.</p></div>
+<div class="full" id="end"><h1>voice-tutor</h1><p>A free Claude Code skill. One sheet, a short script and a question it is not allowed to answer. Experimental.</p>
+<code>/plugin marketplace add RicardoeeE/voice-tutor<br>/plugin install voice-tutor@voice-tutor</code><p>github.com/RicardoeeE/voice-tutor</p></div>
+<script>
+// [start, end of speech, who, text]. Everything is a function of t, so each frame can be drawn on its own.
+const LINES = [
+  [5.0, 9.6, 'claude', 'Line three. I divide everything by y squared. On the right only x is left. Shall I go on?'],
+  [10.6, 12.0, 'you', 'Go on.'],
+  [12.8, 17.6, 'claude', 'Line four: I call y to the minus one, u. Line five: I differentiate it. Do you see where that minus comes from?'],
+  [18.6, 21.2, 'you', 'No. Where is it from?'],
+  [22.0, 26.2, 'claude', 'From line four. The exponent, minus one, comes down when you differentiate. Shall I go on?'],
+  [27.2, 28.4, 'you', 'Ah, OK. Yes.'],
+  [29.8, 34.6, 'claude', 'Line eight. Suppose the right side had y cubed. What would you call u, and why?'],
+  [37.0, 41.2, 'you', 'y to the minus two. That is what is left when I divide by y cubed.'],
+  [42.0, 43.0, 'claude', 'Let me check.'],
+  [45.6, 49.6, 'claude', 'Yes: one minus three is minus two. That is line twelve. Now look at line eight.'],
+]
+const SWAP = 44.4, END = 51.5, TOTAL = 57
+const $ = s => document.querySelector(s), clamp = x => Math.min(1, Math.max(0, x)), ease = x => { x = clamp(x); return x * x * (3 - 2 * x) }
+const wave = $('#wave'); for (let i = 0; i < 9; i++) wave.append(document.createElement('i'))
+function draw(t) {
+  $('#intro').style.opacity = 1 - ease((t - 3.8) / .6)
+  $('#intro').style.visibility = t > 4.5 ? 'hidden' : 'visible'
+  $('#end').style.opacity = ease((t - END) / .6)
+  $('#end').style.visibility = t < END ? 'hidden' : 'visible'
+  $('#b1').style.opacity = 1 - ease((t - SWAP) / .35); $('#b2').style.opacity = ease((t - SWAP) / .35)
+  const s = Math.max(0, Math.floor(t - 4)); $('#clock').textContent = '0:' + String(s).padStart(2, '0')
+  const now = LINES.find(l => t >= l[0] && t < l[1])
+  ;[...wave.children].forEach((b, i) => {
+    b.style.height = (now ? 7 + 19 * Math.abs(Math.sin(t * 5.3 + i * 1.7) * Math.sin(t * 2.1 + i)) : 5) + 'px'
+    b.style.background = now && now[2] === 'you' ? '#1f5fbf' : '#c4512d'
+  })
+  $('#talk').replaceChildren(...LINES.filter(l => t >= l[0]).slice(-4).map(l => {
+    const d = document.createElement('div'); d.className = 'say ' + l[2]
+    const who = document.createElement('small'); who.textContent = l[2] === 'you' ? 'You' : 'Claude'
+    const w = l[3].split(' '), n = Math.ceil(w.length * clamp((t - l[0] + .15) / (l[1] - l[0])))
+    const rest = document.createElement('span'); rest.style.opacity = 0; rest.textContent = ' ' + w.slice(n).join(' ')
+    d.append(who, w.slice(0, n).join(' '), rest); return d
+  }))
+}
+draw(0)
+</script>
+</html>
