@@ -84,6 +84,10 @@ def inline(s, base):
         if name == 'details' and re.search(r'\sopen\b', m[0], re.I): o += ' open'
         return keep(o + '>')
 
+    def image(m):
+        alt = html.escape(html.unescape(PLACE.sub('', m[1])))
+        return keep(f'<img alt="{alt}" src="{url(html.unescape(m[2]), base, image=True)}">')
+
     s = re.sub(r'(`+)(.+?)\1', lambda m: keep(f'<code>{html.escape(m[2].strip())}</code>'), s)
     s = re.sub(r'\\\(((?:[^\\]|\\(?![()]))+?)\\\)', lambda m: keep(f'<span class="m">{html.escape(m[1])}</span>'), s)
     s = re.sub(r'\$\$(.+?)\$\$', lambda m: keep(f'<span class="m">{html.escape(m[1])}</span>'), s)
@@ -91,7 +95,7 @@ def inline(s, base):
     s = re.sub(r'\]\(<([^<>]*)>\)', lambda m: '](' + m[1].replace(' ', '%20').replace('(', '%28').replace(')', '%29') + ')', s)
     s = TAG.sub(tag, s)
     s = html.escape(s)
-    s = re.sub(r'!\[([^\[\]]*)\]\(((?:[^()]|\([^()]*\))+)\)', lambda m: keep(f'<img alt="{html.escape(html.unescape(PLACE.sub('', m[1])))}" src="{url(html.unescape(m[2]), base, image=True)}">'), s)
+    s = re.sub(r'!\[([^\[\]]*)\]\(((?:[^()]|\([^()]*\))+)\)', image, s)
     s = re.sub(r'!?\[\[(?:[^\[\]|]*\|)?([^\[\]|]+)\]\]', r'\1', s)
     s = re.sub(r'\[([^\[\]]+)\]\(((?:[^()]|\([^()]*\))+)\)', lambda m: keep(f'<a href="{url(html.unescape(m[2]), base)}">') + m[1] + '</a>', s)
     s = re.sub(r'\*\*(?=\S)((?:[^*]|\*(?!\*))+?)(?<=\S)\*\*', r'<b>\1</b>', s)
