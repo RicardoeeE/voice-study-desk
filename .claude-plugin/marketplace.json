@@ -1,0 +1,12 @@
+{
+  "name": "voice-tutor",
+  "description": "A voice tutor for Claude Code.",
+  "owner": { "name": "RicardoeeE" },
+  "plugins": [
+    {
+      "name": "voice-tutor",
+      "source": "./",
+      "description": "Learn a topic by voice with Claude Code, with a live board on screen."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "name": "voice-tutor",
+  "version": "0.1.0",
+  "description": "Learn a topic by voice with Claude Code, with a live board on screen.",
+  "author": { "name": "RicardoeeE" },
+  "repository": "https://github.com/RicardoeeE/voice-tutor",
+  "license": "MIT",
+  "keywords": ["voice", "tutor", "learning", "education", "whiteboard"]
+}

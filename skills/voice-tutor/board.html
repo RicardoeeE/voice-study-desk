@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Board</title>
+<style>
+html,body{height:100%;margin:0}
+body{display:grid;place-items:center;background:#fff;color:#555;font:20px "Segoe UI",Helvetica,Arial,sans-serif}
+img{width:100vw;height:100vh;object-fit:contain}
+</style>
+<p id="wait">Waiting for the first sheet…</p>
+<img id="sheet" alt="Current sheet" hidden>
+<script>
+// version.js changes with every sheet. It is read every second, and the sheet only when it is a new one.
+const show = document.getElementById('sheet'), wait = document.getElementById('wait')
+let shown = ''
+function version(v) {
+  if (v === shown) return
+  const img = new Image()
+  img.onload = () => { show.src = img.src; show.hidden = false; wait.hidden = true; shown = v }
+  img.src = 'sheet.svg?' + v
+}
+function look() {
+  const s = document.createElement('script')
+  s.src = 'version.js?' + Date.now()
+  s.onload = s.onerror = () => s.remove()
+  document.head.append(s)
+}
+look()
+setInterval(look, 1000)
+</script>
+</html>

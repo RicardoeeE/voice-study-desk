@@ -1,0 +1,12 @@
+A Bernoulli equation:  $y′ + (1/x)·y = x·y^{2}$
+red: The power  $y^{2}$  is in the way  ($n = 2$)
+Divide by $y^{2}$:   $y^{−2}·y′ + (1/x)·y^{−1} = x$
+blue: Give it a name:   $u = y^{−1} = 1/y$
+Differentiate:   $u′ = −y^{−2}·y′$
+Substitute:   $−u′ + (1/x)·u = x$
+blue: Change signs:   $u′ − (1/x)·u = −x$
+It is linear. Times $1/x$:   $(1/x)·u = −x + C$
+Solve for $u$:   $u = C·x − x^{2}$
+blue: Back to $y$:   $y = 1/u = 1/(C·x − x^{2})$
+Also  $y = 0$:  we lost it on line 3
+red: Any other $n$:   $u = y^{1−n}$,  not $y^{n}$
