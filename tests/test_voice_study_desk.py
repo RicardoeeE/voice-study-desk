@@ -11,6 +11,7 @@ import re
 import sys
 import tempfile
 import threading
+import time
 import unittest
 import xml.dom.minidom
 from pathlib import Path
@@ -21,6 +22,10 @@ sys.path.insert(0, str(ROOT / "skills" / "voice-study-desk"))
 import call_log  # noqa: E402
 import desk  # noqa: E402
 import sheet  # noqa: E402
+
+
+def why_not(source):
+    return sheet.safe_svg(source)[1]
 
 
 def run(f, *args):
@@ -107,18 +112,101 @@ class Desk(unittest.TestCase):
         self.assertEqual(len(list((self.dir / "media").iterdir())), 4)
         self.assertNotIn("file:///", (self.dir / "desk.html").read_text(encoding="utf-8").split("<article>")[1].split("</article>")[0])
 
-    def test_serve_only_answers_this_computer(self):
+    def test_serve_is_private(self):
         self.run_desk("--sheet", self.example / "sheet_1.txt")
-        handler = functools.partial(desk.Handler, directory=str(self.dir))
-        with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
+        (self.dir / "private.md").write_text("x", encoding="utf-8")
+        handler = type("H", (desk.Handler,), {"key": "k3y"})
+        with desk.Server(("127.0.0.1", 0), functools.partial(handler, directory=str(self.dir))) as server:
             threading.Thread(target=server.serve_forever, daemon=True).start()
-            for path, host, status in (("/desk.html", "127.0.0.1", 200), ("/now.js", "localhost:1", 200), ("/desk.html", "evil.example", 403), ("/media/", "localhost", 404),
-                                       ("/../bad.txt", "localhost", 404)):
+            cross = {"Sec-Fetch-Site": "cross-site"}
+            for path, headers, status in (
+                    ("/k3y/desk.html", {}, 200), ("/k3y/now.js?1", {}, 200), ("/k3y/sheet.svg", {}, 200), ("/k3y/katex/katex.min.js", {}, 200),
+                    ("/desk.html", {}, 404), ("/wrong/desk.html", {}, 404), ("//desk.html", {}, 404), ("/k3y/", {}, 404), ("/k3y/private.md", {}, 404), ("/k3y/media/", {}, 404),
+                    ("/k3y/../k3y/desk.html", {}, 404), ("/k3y/media/..%2fdesk.html", {}, 404), ("/k3y/desk.html", {"Host": "evil.example"}, 404), ("/k3y/now.js", cross, 404)):
                 con = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=5)
-                con.request("GET", path, headers={"Host": host})
-                self.assertEqual(con.getresponse().status, status, (path, host))
+                con.request("GET", path, headers={"Host": "localhost", **headers})
+                answer = con.getresponse()
+                answer.read()
+                self.assertEqual(answer.status, status, (path, headers))
+                self.assertIsNone(answer.getheader("Access-Control-Allow-Origin"))
                 con.close()
             server.shutdown()
+
+    def test_every_script_needs_the_key(self):
+        self.run_desk("--notes", self.example / "notes.md")
+        page = (self.dir / "desk.html").read_text(encoding="utf-8")
+        key = re.search(r"script-src 'nonce-([\w-]{20,})'", page)[1]
+        self.assertEqual(len(re.findall(r"<script\b", page)), page.count(f'<script nonce="{key}"'))
+        self.assertIn("default-src 'none'", page)
+        self.assertNotIn("unsafe", page)
+        self.run_desk("--notes", self.example / "notes.md")
+        self.assertNotIn(key, (self.dir / "desk.html").read_text(encoding="utf-8"))
+
+    def test_drawings_with_active_content_are_rejected(self):
+        svg = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">%s</svg>'
+        for bad in ("<script>a</script>", '<rect onload="a"/>', "<foreignObject/>", '<image href="http://x/a.png"/>', '<image xlink:href="//x/a.png"/>', '<a href="#x"/>',
+                    "<style>@import 'x';</style>", "<style>*{fill:url(//x/a)}</style>", '<rect style="fill:url( http://x )"/>', "<style>@im\\port 'x'</style>",
+                    '<animate attributeName="href"/>', '<h:div xmlns:h="http://www.w3.org/1999/xhtml"/>', '<use href="data:image/svg+xml,x"/>'):
+            self.assertIsNotNone(why_not(svg % bad), bad)
+        self.assertIsNotNone(why_not('<!DOCTYPE svg [<!ENTITY a "b">]>' + svg % "&a;"))
+        for good in ('<rect fill="url(#g)"/>', '<use xlink:href="#g"/>', "<style>text{font-size:20px}</style>", '<text style="fill:#333">a</text>'):
+            self.assertIsNone(why_not(svg % good), good)
+        self.assertIsNone(why_not(sheet.sheet(["a $x^{2}$"] * 7)[0]))
+
+    def test_drawings_are_rebuilt(self):
+        ns = 'xmlns="http://www.w3.org/2000/svg"'
+        svg, reason = sheet.safe_svg(f'<?xml version="1.0" encoding="GBK"?><svg {ns}><title><![CDATA[\u4e2d]]><!--]]><script>a</script>--></title></svg>')
+        self.assertIsNone(reason)
+        self.assertNotIn("script", svg)
+        self.assertNotIn("<?xml", svg)
+        self.assertIsNone(why_not(f'<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"\n "http://www.w3.org/x.dtd"><svg {ns}><g/></svg>'))
+        self.assertIsNotNone(why_not(f'<svg {ns}>' + '<g>' * 20000 + '</g>' * 20000 + '</svg>'))
+        for bad in (r'<rect style="fill:\\75 rl(http://x)"/>', '<style><g/>@import "http://x";</style>', "<style>a{background:image-set('http://x' 1x)}</style>",
+                    r'<style>@\\69mport "http://x"</style>', '<rect fill="url(//x/a)"/>', '<use href="http://x#a"/>', '<style>a{b:src("x")}</style>',
+                    '<x:include xmlns:x="http://www.w3.org/2001/XInclude" href="a"/>', '<feImage href="http://x"/>'):
+            self.assertIsNotNone(why_not(f"<svg {ns}>{bad}</svg>"), bad)
+
+    def test_last_gate(self):
+        """Even if convert() let anything through, the page body only has what the gate writes."""
+        raw = ('<script>a</script><img src="file:////evil/x.png"><img src="//evil/x.png"><img src="file://evil/x.png"><svg onload=a><p onclick=a class="x" style="a">t</p>'
+               '<a href="javascript:a">b</a><a href="file:///C:/x">c</a><iframe src=x></iframe><p id="notes">d</p><base href="http://evil"><meta http-equiv=refresh>')
+        with mock.patch.object(desk, "convert", return_value=raw), mock.patch.object(Path, "is_file", side_effect=AssertionError("looked at")):
+            out = desk.render("x", self.dir, self.dir)
+        self.assertEqual(out, "a<i>[image: not shown]</i><i>[image: not shown]</i><i>[image: not shown]</i><p>t</p><a>b</a><a>c</a><p>d</p>")
+
+    def test_hostile_notes_contact_nobody(self):
+        seen = []
+        real = Path.is_file
+        with mock.patch.object(Path, "is_file", lambda p: seen.append(str(p)) or real(p)), mock.patch.object(Path, "exists", lambda p: seen.append(str(p)) or False):
+            for text in ('src="file:////evil/share/x.png"', '<img alt="src=//evil/zz/x.png data-pwn=1 "> <img title="\0 0 \0">', "`\0 0 \0`", r"\0 9 \0", 'src="file://["',
+                         "9" * 5000 + ". a", "![](a%00.png)", "![](file://evil/a.png)", "![](/%5cevil/a.png)", '![<img alt="src=file:///%3F%3F/UNC/evil/s/a.png ">](x.png)', "![](%5C%3F%3F%5CUNC%5Cevil%5Ca.png)", '<img src="\\??\\UNC\\evil\\a.png">',
+                         "![](C:/x/evil.png)", "![](x.png:evil)", "![`x`](a.png)", "![](image:" + "0" * 64 + ":evil.png)", "![](%5C%5Cevil%5Ca.png)", r'<img src="\\\\?\\UNC\\evil\\a.png">'):
+                out = desk.render(text, self.dir, self.dir)
+                self.assertNotRegex(out, r'<[^>]*(evil|pwn)[^>]*>', text)
+        self.assertFalse([p for p in seen if not p.startswith(str(self.dir))], seen)
+
+    def test_bad_drawings_do_not_stop_it(self):
+        self.dir.mkdir(parents=True)
+        (self.dir / "latin.svg").write_bytes("<svg>\u00f1</svg>".encode("latin-1"))
+        (self.dir / "ok.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg"/>', encoding="utf-8")
+        with contextlib.redirect_stdout(io.StringIO()):
+            out = desk.render("![a](latin.svg) ![b](ok.svg)", self.dir, self.dir)
+        self.assertIn("[a: not shown]", out)
+        self.assertRegex(out, r'<img alt="b" src="media/[0-9a-f]{12}\.svg">')
+
+    def test_images_are_read_once(self):
+        self.dir.mkdir(parents=True)
+        (self.dir / "a.png").write_bytes(b"x")
+        with mock.patch.object(desk, "copy_image", wraps=desk.copy_image) as copy:
+            out = desk.render("![a](a.png)\n\n" * 200 + "![b](" + "n" * 300 + ".png)", self.dir, self.dir)
+        self.assertEqual((copy.call_count, out.count("<img")), (2, 200))  # a.png and the refused one
+
+    def test_notes_cannot_hang_it(self):
+        start = time.monotonic()
+        for text in (">" * 5000, "[" * 5000, "![" * 5000, "**" * 5000, "a|b\n" + "-" * 5000 + "!", "<img " + "a=" * 5000, "$a " * 5000, "\n".join(" " * i + "- a" for i in range(500)), "[" * 60000, "**a " * 20000, "\n".join(["[[" * 2400] * 40),
+                     "\n".join(["**a " * 1200] * 40), "\n".join(["`" * k + "a" for k in range(1, 90)]), "|x\n" + " " * 100000 + "x|", "\n\n".join(["\\(" * 2400] * 60)):
+            desk.render(text, self.dir, self.dir)
+        self.assertLess(time.monotonic() - start, 20)
 
     def test_unknown_section_is_reported(self):
         code, out = self.run_desk("--notes", self.example / "notes.md", "--go", "9.9")

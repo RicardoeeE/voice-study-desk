@@ -4,7 +4,7 @@
   python desk.py DIR --go 2.3                      the open page jumps to that section (a number, or words of its title)
   python desk.py DIR --view board|both|notes       hide or show a side
   python desk.py DIR --sheet lines.txt             change the board (a list of lines, or an .svg)
-  python desk.py DIR --serve [PORT]                also offer it at http://127.0.0.1:8765, only to this computer (Ctrl+C stops it)
+  python desk.py DIR --serve [PORT]                also offer it at a private address of this computer (Ctrl+C stops it)
 
 Open DIR/desk.html once; it follows every change. The notes are only read; their local images are copied to DIR/media.
 --serve is for the browser pane of the Claude app, which shows a page opened as a file without the files beside it.
@@ -12,41 +12,60 @@ Open DIR/desk.html once; it follows every change. The notes are only read; their
 import argparse
 import functools
 import hashlib
+import hmac
 import html
+import html.parser
 import http.server
 import json
 import os
 import re
+import secrets
 import shutil
 import sys
 import time
 import uuid
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
-from urllib.request import url2pathname
+from urllib.parse import unquote
 
 import sheet as sheets
 
 HERE = Path(__file__).resolve().parent
+MAX_BYTES = 10_000_000  # an image
+MAX_NOTES = 2_000_000
+MAX_SECONDS = 20
+deadline = float("inf")
 # Markdown to HTML: what study notes use. Any other HTML is shown as text.
+PLACE = re.compile(r'\x00\d*\x00?')
 RULE = re.compile(r'\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*')
-ITEM = re.compile(r'(\s*)(\d+[.)]|[-*+])\s+(.*)')
+ITEM = re.compile(r'(\s*)(\d{1,4}[.)]|[-*+])\s+(.*)')
 TAG = re.compile(r'</?(?:details|summary|a|b|i|br|sub|sup|img)(?:\s[^<>]*)?/?>', re.I)
 BLOCK = re.compile(r'\s*(\$\$|\\\[|```|>|#{1,6} |</?details|<summary|<a id)')
 
 
+SECRET = secrets.token_bytes(32)  # new on every run
+
+
+def signed(name):
+    return "image:" + hmac.new(SECRET, name.encode("utf-8", "replace"), "sha256").hexdigest() + ":" + name
+
+
 def url(u, base, image=False):
-    u = u.strip().replace('\0', '')
-    if re.match(r'data:image/' if image else r'(https?:|#)', u, re.I): return html.escape(u)
-    if re.match(r'[a-z][a-z+.-]+:', u, re.I): return '#'
-    # Not even looked at: on Windows, //server/x makes the computer log in to that server.
-    if re.match(r'[\\/]{2}', u) or re.match(r'[\\/]{2}', unquote(u)): return '#'
-    path = base / u
-    return html.escape((path if path.exists() else base / unquote(u)).resolve().as_uri())
+    u = PLACE.sub('', u).strip()
+    if not image: return html.escape(u) if re.match(r'https?://|#', u, re.I) else '#'
+    if sheets.PICTURE.fullmatch(u): return html.escape(u)
+    for name in (u, unquote(u)):
+        # Only a path that starts at the notes: no drive, no root, no scheme. So it can never name another computer or a device.
+        if re.match(r'[\\/]', name) or re.search(r'[:?*"<>|\x00-\x1f]', name): return '#'
+        try:
+            if (base / name).is_file(): return html.escape(signed(name))
+        except (OSError, ValueError):  # a name the system does not accept
+            pass
+    return '#'
 
 
 def inline(s, base):
-    kept = []
+    if len(s) > 5000: return html.escape(s)
+    s, kept = s.replace('\0', ''), []
 
     def keep(h):
         kept.append(h)
@@ -58,30 +77,31 @@ def inline(s, base):
         if m[0].startswith('</'): return keep(f'</{name}>')
         o = '<' + name
         for a, v1, v2 in re.findall(r'''([a-z]+)\s*=\s*(?:"([^"]*)"|'([^']*)')''', m[0], re.I):
-            a, v = a.lower(), html.unescape(v1 or v2)
+            a, v = a.lower(), html.unescape(PLACE.sub('', v1 or v2))
             if a in ('href', 'src'): o += f' {a}="{url(v, base, image=a == "src")}"'
-            elif a in ('id', 'alt', 'title', 'width'): o += f' {a}="{html.escape(v)}"'
+            elif a == 'id': o += f' id="n-{html.escape(v)}"'  # never the id of a part of the page
+            elif a in ('alt', 'title') or a == 'width' and re.fullmatch(r'\d{1,4}%?', v): o += f' {a}="{html.escape(v)}"'
         if name == 'details' and re.search(r'\sopen\b', m[0], re.I): o += ' open'
         return keep(o + '>')
 
     s = re.sub(r'(`+)(.+?)\1', lambda m: keep(f'<code>{html.escape(m[2].strip())}</code>'), s)
-    s = re.sub(r'\\\((.+?)\\\)', lambda m: keep(f'<span class="m">{html.escape(m[1])}</span>'), s)
+    s = re.sub(r'\\\(((?:[^\\]|\\(?![()]))+?)\\\)', lambda m: keep(f'<span class="m">{html.escape(m[1])}</span>'), s)
     s = re.sub(r'\$\$(.+?)\$\$', lambda m: keep(f'<span class="m">{html.escape(m[1])}</span>'), s)
     s = re.sub(r'(?<![\\$])\$(?=\S)([^$\n]+?)(?<=\S)\$(?![\d$])', lambda m: keep(f'<span class="m">{html.escape(m[1])}</span>'), s)
     s = re.sub(r'\]\(<([^<>]*)>\)', lambda m: '](' + m[1].replace(' ', '%20').replace('(', '%28').replace(')', '%29') + ')', s)
     s = TAG.sub(tag, s)
-    s = html.escape(s, quote=False)
-    s = re.sub(r'!\[([^\]]*)\]\(((?:[^()]|\([^()]*\))+)\)', lambda m: keep(f'<img alt="{html.escape(html.unescape(m[1]))}" src="{url(html.unescape(m[2]), base, image=True)}">'), s)
-    s = re.sub(r'!?\[\[(?:[^\]|]*\|)?([^\]|]+)\]\]', r'\1', s)
-    s = re.sub(r'\[([^\]]+)\]\(((?:[^()]|\([^()]*\))+)\)', lambda m: keep(f'<a href="{url(html.unescape(m[2]), base)}">') + m[1] + '</a>', s)
-    s = re.sub(r'\*\*(?=\S)(.+?)(?<=\S)\*\*', r'<b>\1</b>', s)
-    s = re.sub(r'(?<![\w\\])__(?=\S)(.+?)(?<=\S)__(?!\w)', r'<b>\1</b>', s)
+    s = html.escape(s)
+    s = re.sub(r'!\[([^\[\]]*)\]\(((?:[^()]|\([^()]*\))+)\)', lambda m: keep(f'<img alt="{html.escape(html.unescape(PLACE.sub('', m[1])))}" src="{url(html.unescape(m[2]), base, image=True)}">'), s)
+    s = re.sub(r'!?\[\[(?:[^\[\]|]*\|)?([^\[\]|]+)\]\]', r'\1', s)
+    s = re.sub(r'\[([^\[\]]+)\]\(((?:[^()]|\([^()]*\))+)\)', lambda m: keep(f'<a href="{url(html.unescape(m[2]), base)}">') + m[1] + '</a>', s)
+    s = re.sub(r'\*\*(?=\S)((?:[^*]|\*(?!\*))+?)(?<=\S)\*\*', r'<b>\1</b>', s)
+    s = re.sub(r'(?<![\w\\])__(?=\S)((?:[^_]|_(?!_))+?)(?<=\S)__(?!\w)', r'<b>\1</b>', s)
     s = re.sub(r'(?<![\w\\_])_(?=[^\s_])([^_]+?)(?<=\S)_(?!\w)', r'<i>\1</i>', s)
-    s = re.sub(r'~~(?=\S)(.+?)(?<=\S)~~', r'<s>\1</s>', s)
+    s = re.sub(r'~~(?=\S)([^~]+?)(?<=\S)~~', r'<s>\1</s>', s)
     s = re.sub(r'==(?=\S)([^=]+?)(?<=\S)==', r'<mark>\1</mark>', s)
     s = re.sub(r'(?<![\w*\\])\*(?=[^\s*])([^*]+?)(?<=\S)\*(?![\w*])', r'<i>\1</i>', s)
     s = re.sub(r'\\([\\`*_{}\[\]()#+.!|$-])', r'\1', s)
-    while '\x00' in s: s = re.sub(r'\x00(\d+)\x00', lambda m: kept[int(m[1])], s)
+    for _ in range(9): s = re.sub(r'\x00(\d{1,5})\x00', lambda m: kept[int(m[1])] if int(m[1]) < len(kept) else '', s)
     return s
 
 
@@ -102,11 +122,13 @@ def cells(l):
 def indent(l): return len(l) - len(l.lstrip())
 
 
-def convert(L, base):
+def convert(L, base, depth=0):
+    if depth > 20: return '<p>' + html.escape(' '.join(L)) + '</p>'
     o, i = [], 0
-    is_table = lambda k: '|' in L[k] and k + 1 < len(L) and '|' in L[k + 1] and RULE.fullmatch(L[k + 1])
+    is_table = lambda k: '|' in L[k] and len(L[k]) < 5000 and k + 1 < len(L) and '|' in L[k + 1] and len(L[k + 1]) < 5000 and RULE.fullmatch(L[k + 1])
     lin = lambda s: inline(s, base)
     while i < len(L):
+        if time.monotonic() > deadline: raise ValueError('the notes take too long to read')
         l, s = L[i], L[i].strip()
         if not s: i += 1; continue
         if s.startswith('```'):
@@ -131,7 +153,7 @@ def convert(L, base):
             b = []
             while i < len(L) and L[i].lstrip().startswith('>'): b.append(re.sub(r'^\s*> ?', '', L[i])); i += 1
             b[0] = re.sub(r'^\[!(\w+)\][+-]?\s*(.*)', lambda m: f'**{m[2] or m[1].capitalize()}**', b[0])
-            o.append('<blockquote>' + convert(b, base) + '</blockquote>'); continue
+            o.append('<blockquote>' + convert(b, base, depth + 1) + '</blockquote>'); continue
         if is_table(i):
             r = '<tr>' + ''.join(f'<th>{lin(x)}</th>' for x in cells(l)) + '</tr>'; i += 2
             while i < len(L) and L[i].strip() and '|' in L[i]:
@@ -158,7 +180,7 @@ def convert(L, base):
                 k, text = 1, x[0]
                 while k < len(x) and x[k].strip() and not ITEM.match(x[k]) and not BLOCK.match(x[k]) and not x[k].strip().startswith('|'): text += ' ' + x[k].strip(); k += 1
                 rest = x[k:]; n = min([indent(y) for y in rest if y.strip()] or [0])
-                r += '<li>' + lin(text) + convert([y[n:] for y in rest], base) + '</li>'
+                r += '<li>' + lin(text) + convert([y[n:] for y in rest], base, depth + 1) + '</li>'
             t = 'ol' if num else 'ul'
             o.append(f'<{t}' + (f' start="{int(m[2][:-1])}"' if num else '') + f'>{r}</{t}>'); continue
         if re.match(r'</?details|<summary|<a id', s): o.append(lin(s)); i += 1; continue
@@ -181,32 +203,126 @@ def write(path, text):
             time.sleep(wait)
 
 
-def bring_images(body, folder):
-    """Copy local images next to the page, so it works the same as a file and from --serve."""
-    def one(m):
-        path = Path(url2pathname(urlsplit(html.unescape(m[1])).path))
-        if path.suffix.lower() not in (".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp") or not path.is_file():
-            return 'src="" alt="Image not found"'
-        name = hashlib.sha256(str(path).encode()).hexdigest()[:12] + path.suffix.lower()
-        (folder / "media").mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(path, folder / "media" / name)
-        return f'src="media/{name}"'
-    return re.sub(r'src="(file:[^"]*)"', one, body)
+class Gate(html.parser.HTMLParser):
+    """Last gate: writes the page body again with only these tags and attributes, whatever convert() produced."""
+    TAGS = set("p a b i s mark br hr sub sup img details summary table tr th td div span pre code blockquote ul ol li h1 h2 h3 h4 h5 h6".split())
+
+    def __init__(self, base, folder):
+        super().__init__(convert_charrefs=True)
+        self.base, self.folder, self.out, self.images = base, folder, [], {}
+
+    def handle_starttag(self, tag, attrs):
+        if tag not in self.TAGS:
+            return
+        keep = {}
+        for name, value in attrs:
+            value = value or ""
+            if name in keep:
+                continue
+            if name == "class" and value in ("f", "m", "table") or name in ("start", "width") and re.fullmatch(r"\d{1,4}%?", value) or name in ("alt", "title"):
+                keep[name] = value
+            elif name == "id" and value.startswith("n-"):
+                keep[name] = value
+            elif name == "open" and tag == "details":
+                keep[name] = ""
+            elif name == "href" and tag == "a" and re.match(r"https?://|#", value, re.I):
+                keep[name] = value
+            elif name == "src" and tag == "img":
+                if value not in self.images:  # each one is read once, however many times it appears
+                    if time.monotonic() > deadline:
+                        raise ValueError("the notes take too long to read")
+                    self.images[value] = value if sheets.PICTURE.fullmatch(value) else copy_image(value, self.base, self.folder)
+                src = self.images[value]
+                if src:
+                    keep[name] = src
+        if tag == "img" and "src" not in keep:
+            self.out.append("<i>[" + html.escape(keep.get("alt") or "image") + ": not shown]</i>")
+            return
+        self.out.append(f"<{tag}" + "".join(f' {n}="{html.escape(v)}"' for n, v in keep.items()) + ">")
+
+    def handle_endtag(self, tag):
+        if tag in self.TAGS and tag not in ("br", "hr", "img"):
+            self.out.append(f"</{tag}>")
+
+    def handle_data(self, data):
+        self.out.append(html.escape(data))
+
+
+def copy_image(value, base, folder):
+    """Copy an image of the notes next to the page and return its new address, or None. Only url() can sign one, so notes cannot make it up."""
+    name = value.split(":", 2)[-1]
+    if not hmac.compare_digest(value.encode("utf-8", "replace"), signed(name).encode("utf-8", "replace")):
+        return None
+    path = base / name
+    suffix = path.suffix.lower()
+    if suffix not in (".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp") or not path.is_file() or path.stat().st_size > MAX_BYTES:
+        return None
+    new = "media/" + hashlib.sha256(str(path).encode("utf-8", "replace")).hexdigest()[:12] + suffix
+    (folder / "media").mkdir(parents=True, exist_ok=True)
+    if suffix == ".svg":
+        try:
+            svg, reason = sheets.safe_svg(path.read_text(encoding="utf-8-sig"))
+        except UnicodeError:
+            svg, reason = None, "it is not in UTF-8"
+        if reason:
+            print(f"Drawing not shown, {reason}: {path.name}")
+            return None
+        write(folder / new, svg)
+    else:
+        shutil.copyfile(path, folder / new)
+    return new
+
+
+def render(text, base, folder):
+    global deadline
+    deadline = time.monotonic() + MAX_SECONDS
+    gate = Gate(base, folder)
+    gate.feed(convert(text.replace("\0", "").splitlines(), base))
+    gate.close()
+    return "".join(gate.out)
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
-    def send_head(self):
-        # Only this computer, by its own name: other web pages cannot reach it under a name of theirs.
-        if self.headers.get("Host", "").rsplit(":", 1)[0] not in ("127.0.0.1", "localhost"):
-            self.send_error(403)
-            return None
-        return super().send_head()
+    """Serves only the files of the desk, under a random address, to pages of this same desk."""
+    key = ""
+    ALLOWED = re.compile(r"(desk\.html|now\.js|sheet\.svg|media/[0-9a-f]{12}\.[a-z]+|katex/katex\.min\.(js|css)|katex/fonts/[\w-]+\.woff2)")
+    TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml",
+             ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp", ".woff2": "font/woff2"}
 
-    def list_directory(self, path):
-        self.send_error(404)
+    def allowed(self):
+        """The file to send, or None."""
+        if self.headers.get("Host", "").rsplit(":", 1)[0] not in ("127.0.0.1", "localhost"):
+            return None
+        prefix, path = f"/{self.key}/", self.path.split("?", 1)[0]
+        if not self.key or not hmac.compare_digest(path[:len(prefix)].encode(), prefix.encode()):
+            return None
+        name = path[len(prefix):]
+        if not self.ALLOWED.fullmatch(name):
+            return None
+        if self.headers.get("Sec-Fetch-Site", "none") not in ("none", "same-origin") and name != "desk.html":
+            return None
+        file, root = (Path(self.directory) / name).resolve(), Path(self.directory).resolve()
+        return file if root in file.parents and file.is_file() else None
+
+    def do_GET(self, body=True):
+        file = self.allowed()
+        if file is None:
+            return self.send_error(404)
+        data = file.read_bytes()
+        self.send_response(200)
+        self.send_header("Content-Type", self.TYPES.get(file.suffix, "application/octet-stream"))
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        if body:
+            self.wfile.write(data)
+
+    def do_HEAD(self):
+        self.do_GET(body=False)
 
     def end_headers(self):
-        self.send_header("Cache-Control", "no-store")
+        for name, value in (("Cache-Control", "no-store"), ("X-Content-Type-Options", "nosniff"), ("Referrer-Policy", "no-referrer"),
+                            ("Cross-Origin-Resource-Policy", "same-origin"), ("Content-Security-Policy", "frame-ancestors 'none'" if self.path.split("?")[0].endswith("/desk.html") else "default-src 'none'; style-src 'unsafe-inline'; sandbox")):
+            self.send_header(name, value)
         super().end_headers()
 
     def log_message(self, *args):
@@ -215,11 +331,13 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
 class Server(http.server.ThreadingHTTPServer):
     allow_reuse_address = os.name != "nt"  # on Windows it would let two desks share a port
+    daemon_threads = True
 
 
 def serve(folder, port):
-    with Server(("127.0.0.1", port), functools.partial(Handler, directory=str(folder))) as server:
-        print(f"Desk: http://127.0.0.1:{server.server_port}/desk.html", flush=True)
+    handler = type("DeskHandler", (Handler,), {"key": secrets.token_urlsafe(16)})
+    with Server(("127.0.0.1", port), functools.partial(handler, directory=str(folder))) as server:
+        print(f"Desk: http://127.0.0.1:{server.server_port}/{handler.key}/desk.html", flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:
@@ -254,13 +372,14 @@ def main(argv=None):
     if a.notes and a.notes.suffix.lower() not in (".md", ".markdown", ".txt"):
         p.error("notes must be a Markdown file")
     if a.notes or not page.is_file():
+        if a.notes and a.notes.stat().st_size > MAX_NOTES:
+            p.error("the notes are over 2 MB: open one section or chapter")
         text = re.sub(r"\A---\n.*?\n---\n", "", a.notes.read_text(encoding="utf-8-sig"), flags=re.S) if a.notes else "# Your notes\n\nNo notes yet. Ask Claude to open them here."
         base = a.notes.resolve().parent if a.notes else a.dir.resolve()
         state["notes"] = uuid.uuid4().hex[:8]
-        values = {"@DOC@": js(str(a.notes.resolve()) if a.notes else ""), "@NOTES@": js(state["notes"]), "@BODY@": bring_images(convert(text.splitlines(), base), a.dir)}
+        values = {"@NONCE@": secrets.token_urlsafe(16), "@DOC@": js(str(a.notes.resolve()) if a.notes else ""), "@NOTES@": js(state["notes"]), "@BODY@": render(text, base, a.dir)}
         write(page, re.sub("|".join(values), lambda m: values[m[0]], (HERE / "desk.html").read_text(encoding="utf-8")))
-        if not (a.dir / "katex").is_dir():
-            shutil.copytree(HERE / "katex", a.dir / "katex")
+        shutil.copytree(HERE / "katex", a.dir / "katex", dirs_exist_ok=True)
     if a.go:
         body = page.read_text(encoding="utf-8")
         titles = [html.unescape(re.sub(r"<[^>]+>", "", t)).strip() for t in re.findall(r"<(?:h[1-4]|summary)[^>]*>(.*?)</(?:h[1-4]|summary)>", body)]
@@ -288,5 +407,5 @@ if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     try:
         sys.exit(main())
-    except (OSError, UnicodeError) as e:
+    except (OSError, ValueError) as e:
         sys.exit(f"Could not read or write a file (text files must be UTF-8): {e}")

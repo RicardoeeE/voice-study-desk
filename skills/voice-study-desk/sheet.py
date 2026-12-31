@@ -121,16 +121,72 @@ def check_script(text):
         yield m[1], words, problems
 
 
+SVG = "{http://www.w3.org/2000/svg}"
+XLINK = "{http://www.w3.org/1999/xlink}"
+SHAPES = set("svg g defs symbol use path rect circle ellipse line polyline polygon text tspan textPath title desc style linearGradient radialGradient stop "
+             "clipPath mask pattern marker image filter feGaussianBlur feOffset feMerge feMergeNode feFlood feComposite feBlend feColorMatrix switch".split())
+PICTURE = re.compile(r"data:image/(?:png|jpeg|gif|webp);base64,[A-Za-z0-9+/=\s]+")
+
+
+def bad_css(value):
+    """Styles may only use plain values and url(#part-of-this-drawing)."""
+    plain = re.sub(r"url\(\s*[\"']?#[\w.:-]+[\"']?\s*\)", "", value)
+    return re.search(r"[\\@<]|//|https?:|(?:url|src|image|image-set|cross-fade|element|paint|expression)\s*\(", plain, re.I)
+
+
+def safe_svg(source):
+    try:
+        return rebuild_svg(source)
+    except (RecursionError, MemoryError):
+        return None, "it is too complex"
+
+
+def rebuild_svg(source):
+    """Return (drawing, None) or (None, reason). The drawing is written again from its shapes and texts, so nothing else can travel in it."""
+    source = re.sub(r"<!DOCTYPE[^\[<>]*>", "", source, count=1)  # the plain one that drawing programs write
+    if re.search(r"<!(?:DOCTYPE|ENTITY)", source, re.I):
+        return None, "it defines entities"
+    try:
+        root = ET.fromstring(re.sub(r"\A\s*<\?xml[^>]*\?>", "", source).strip())
+    except (ET.ParseError, ValueError) as e:
+        return None, f"a browser would not draw it: {e}"
+    if root.tag != SVG + "svg":
+        return None, 'the root must be <svg xmlns="http://www.w3.org/2000/svg">'
+    todo = [root]
+    while todo:
+        e = todo.pop()
+        name = e.tag[len(SVG):]
+        for key, value in list(e.attrib.items()):
+            plain = key[len(XLINK):] if key.startswith(XLINK) else key
+            if plain.lower().startswith("on"):
+                return None, f"{plain} is not allowed"
+            if plain == "href":
+                if not (re.fullmatch(r"#[\w.:-]+", value) or name == "image" and PICTURE.fullmatch(value)):
+                    return None, "it links to something outside"
+            elif "}" in key or key == "src":
+                del e.attrib[key]  # notes of the drawing program
+            elif bad_css(value):
+                return None, "it loads something from outside"
+        if name == "style" and (len(e) or bad_css(e.text or "")):
+            return None, "its styles load something from outside"
+        for child in list(e):
+            if child.tag == SVG + "metadata" or isinstance(child.tag, str) and re.match(r"\{[^}]*(inkscape|sodipodi)", child.tag):
+                e.remove(child)
+            elif not isinstance(child.tag, str) or not child.tag.startswith(SVG) or child.tag[len(SVG):] not in SHAPES:
+                return None, f"<{str(child.tag).rsplit('}', 1)[-1]}> is not allowed"
+            else:
+                todo.append(child)
+    ET.register_namespace("", SVG[1:-1])
+    ET.register_namespace("xlink", XLINK[1:-1])
+    return ET.tostring(root, encoding="unicode"), None
+
+
 def load(path):
     """Read a list of lines, or an SVG of your own. Return (svg or None, warnings)."""
     source = Path(path).read_text(encoding="utf-8-sig")
     if str(path).lower().endswith(".svg"):
-        try:
-            if ET.fromstring(source).tag != "{http://www.w3.org/2000/svg}svg":
-                raise ET.ParseError('the root must be <svg xmlns="http://www.w3.org/2000/svg">')
-        except ET.ParseError as e:
-            return None, [f"Not shown, a browser would not draw this SVG: {e}"]
-        return source, []
+        svg, reason = safe_svg(source)
+        return svg, [f"Drawing not shown: {reason}"] if reason else []
     return sheet([line.strip() for line in source.splitlines() if line.strip()])
 
 

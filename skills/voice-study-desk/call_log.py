@@ -33,7 +33,7 @@ def turns(path):
             except (ValueError, KeyError, TypeError, AttributeError):
                 continue
             if m:
-                out.append((t, "learner" if m[1] == "User" else "voice", m[2].strip()))
+                out.append((t, "learner" if m[1] == "User" else "voice", re.sub(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]", "", m[2]).strip()))
     return out
 
 
