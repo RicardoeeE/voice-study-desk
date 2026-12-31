@@ -39,6 +39,8 @@ def url(u, base, image=False):
     u = u.strip().replace('\0', '')
     if re.match(r'data:image/' if image else r'(https?:|#)', u, re.I): return html.escape(u)
     if re.match(r'[a-z][a-z+.-]+:', u, re.I): return '#'
+    # Not even looked at: on Windows, //server/x makes the computer log in to that server.
+    if re.match(r'[\\/]{2}', u) or re.match(r'[\\/]{2}', unquote(u)): return '#'
     path = base / u
     return html.escape((path if path.exists() else base / unquote(u)).resolve().as_uri())
 

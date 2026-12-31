@@ -2,3 +2,5 @@ __pycache__/
 *.pyc
 /voice-study/
 /desk/
+docs/video/stills/
+docs/video/frames/

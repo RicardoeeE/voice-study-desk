@@ -54,7 +54,7 @@ Run it again with `--sheet example/sheet_2.txt` and the open page changes. If `p
 
 ## Where it comes from
 
-I study mechanical engineering, and this is what I use for differential equations and linear algebra. The rules come from my own calls. For example, "don't do sums out loud, put them on the
+I study mechanical engineering, and this is the public version of what I use for differential equations and linear algebra. The rules come from my own calls. For example, "don't do sums out loud, put them on the
 board" is there because that is where I kept getting lost.
 
 The notes are the other half. I am refining a way to make them, always in the same shape: idea, formula, why, method and typical mistake. [The example](example/notes.md) follows it, but yours
@@ -63,14 +63,14 @@ can have any shape.
 ## What it does not do
 
 - **It is early, and I have not measured whether you learn more or faster.** There is one user: me.
-- Nothing forces the voice to follow the script. The script allows 45 words per turn; in the first call I measured with it, half the turns were longer than 51.
+- Nothing forces the voice to follow the script. The script allows 45 words per turn; in the first call I measured with these rules, half the turns were longer than 51.
 - The board writes exponents, not stacked fractions or matrices. For those, Claude draws an SVG. The notes show full formulas.
 - Notes: common Markdown, `$...$`, `$$...$$`, `\(...\)`, `\[...\]`, local images and Obsidian callouts. No footnotes, no images from the web and no links between notes.
 - The log reads a transcript format that is not documented, so an update could break it.
 
 ## Privacy
 
-The scripts send nothing anywhere, and the page loads nothing from the internet. The log reads the transcripts that Claude Code keeps in `~/.claude/projects` and shows them in your session. Your notes and logs stay in
+Claude reads the notes you ask it to use, as with any file. Apart from that, the scripts send nothing anywhere and the page loads nothing from the internet. The log reads the transcripts that Claude Code keeps in `~/.claude/projects` and shows them in your session. Your notes and logs stay in
 your project: check them before you push it anywhere.
 
 ## Help

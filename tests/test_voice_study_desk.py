@@ -7,6 +7,7 @@ import http.server
 import io
 import json
 import os
+import re
 import sys
 import tempfile
 import threading
@@ -150,6 +151,11 @@ class Desk(unittest.TestCase):
     def test_a_busy_port_is_reported(self):
         with desk.Server(("127.0.0.1", 0), desk.Handler) as server:
             self.assertEqual(self.run_desk("--serve", server.server_port)[0], 1)
+
+    def test_other_computers_are_never_contacted(self):
+        with mock.patch.object(Path, "exists", side_effect=AssertionError("looked at")):
+            for bad in ("![a](//evil.example/x.png)", r"![a](\\\\evil\\x.png)", "![a](%2F%2Fevil/x.png)", '<img src="/&#47;evil/x.png">', r"![a](/\\evil/x.png)"):
+                self.assertNotIn("evil", re.sub(r'alt="[^"]*"', "", desk.convert([bad], self.dir)), bad)
 
     def test_notes_cannot_run_scripts(self):
         for bad in ('<img src="x"onerror="alert(1)">', "<img src=x onerror=alert(1)>", '<a href="java&#115;cript:alert(1)">', "<details ontoggle='alert(1)' open>",

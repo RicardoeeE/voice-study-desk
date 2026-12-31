@@ -31,7 +31,7 @@ La skill está escrita en inglés, pero habla en tu idioma.
 
 ## De dónde sale
 
-Estudio Ingeniería Mecánica y la uso para ecuaciones diferenciales y álgebra. Las reglas salen de mis llamadas. También estoy perfilando un modelo para hacer los apuntes, siempre con la misma forma: idea, fórmula,
+Estudio Ingeniería Mecánica; es la versión pública de lo que uso para ecuaciones diferenciales y álgebra. Las reglas salen de mis llamadas. También estoy perfilando un modelo para hacer los apuntes, siempre con la misma forma: idea, fórmula,
 por qué, método y fallo típico. [El ejemplo](example/notes.md) lo sigue. Los tuyos pueden tener la forma que quieras.
 
 **Está empezando y no he medido si se aprende más o más rápido.** El resto de límites y la privacidad están en el [README en inglés](README.md).
