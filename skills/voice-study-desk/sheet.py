@@ -1,16 +1,12 @@
 """Numbered sheet for a voice lesson, as SVG, and a checker for the spoken script. Python 3.9+, no packages.
 
-  python sheet.py lines.txt --board DIR    draw the sheet and show it on DIR/board.html (open that page once; it follows changes)
-  python sheet.py lines.txt sheet.svg      only draw it
-  python sheet.py drawing.svg --board DIR  show an SVG of your own
-  python sheet.py --script script.md       check the chunks to say: "> **Line 3.** text"
+  python sheet.py lines.txt sheet.svg   draw it (desk.py --sheet draws it and shows it)
+  python sheet.py --script script.md    check the chunks to say: "> **Line 3.** text"
 
 In lines.txt each line is a line of the sheet. $...$ is set as a formula, and inside it ^{...} is an exponent. Start a line with
 "blue:", "green:" or "red:" to colour it. Long lines wrap. It does not check the maths. Exit code 1 if something needs a look.
 """
-import hashlib
 import re
-import shutil
 import sys
 import unicodedata
 import xml.etree.ElementTree as ET
@@ -125,11 +121,17 @@ def check_script(text):
         yield m[1], words, problems
 
 
-def write(path, text):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(path.name + ".tmp")
-    tmp.write_text(text, encoding="utf-8")
-    tmp.replace(path)  # the board never reads half a file
+def load(path):
+    """Read a list of lines, or an SVG of your own. Return (svg or None, warnings)."""
+    source = Path(path).read_text(encoding="utf-8-sig")
+    if str(path).lower().endswith(".svg"):
+        try:
+            if ET.fromstring(source).tag != "{http://www.w3.org/2000/svg}svg":
+                raise ET.ParseError('the root must be <svg xmlns="http://www.w3.org/2000/svg">')
+        except ET.ParseError as e:
+            return None, [f"Not shown, a browser would not draw this SVG: {e}"]
+        return source, []
+    return sheet([line.strip() for line in source.splitlines() if line.strip()])
 
 
 def main(args):
@@ -138,32 +140,14 @@ def main(args):
         for title, words, problems in rows:
             print(f"{title:<22}{words:>3} words  {'CHECK: ' + ', '.join(problems) if problems else 'OK'}")
         if not rows:
-            print('No chunks found. Write them as: > **Line 1.** text')
+            print("No chunks found. Write them as: > **Line 1.** text")
         return int(not rows or any(r[2] for r in rows))
-    if len(args) == 3 and args[1] == "--board":
-        target = Path(args[2]) / "sheet.svg"
-    elif len(args) == 2 and args[0] != "--board" and args[1].lower().endswith(".svg"):
-        target = Path(args[1])
-    else:
+    if len(args) != 2 or args[0].startswith("-") or not args[1].lower().endswith(".svg"):
         print(__doc__)
         return 2
-    source = Path(args[0]).read_text(encoding="utf-8-sig")
-    if args[0].lower().endswith(".svg"):
-        try:
-            if ET.fromstring(source).tag != "{http://www.w3.org/2000/svg}svg":
-                raise ET.ParseError('the root must be <svg xmlns="http://www.w3.org/2000/svg">')
-        except ET.ParseError as e:
-            print(f"Not shown, a browser would not draw this SVG: {e}")
-            return 1
-        svg, warnings = source, []
-    else:
-        svg, warnings = sheet([line.strip() for line in source.splitlines() if line.strip()])
-    write(target, svg)
-    if len(args) == 3:
-        page = target.with_name("board.html")
-        shutil.copyfile(Path(__file__).with_name("board.html"), page)
-        write(target.with_name("version.js"), f'version("{hashlib.sha256(svg.encode()).hexdigest()[:12]}")')
-        print("Board:", page.resolve().as_uri())
+    svg, warnings = load(args[0])
+    if svg is not None:
+        Path(args[1]).write_text(svg, encoding="utf-8")
     print("\n".join(warnings) or "OK")
     return int(bool(warnings))
 

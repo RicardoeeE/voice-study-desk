@@ -1,9 +1,19 @@
 {
-  "name": "voice-tutor",
-  "version": "0.1.0",
-  "description": "Learn a topic by voice with Claude Code, with a live board on screen.",
-  "author": { "name": "RicardoeeE" },
-  "repository": "https://github.com/RicardoeeE/voice-tutor",
+  "name": "voice-study-desk",
+  "version": "0.2.0",
+  "description": "A study desk for Claude Code voice calls: a live board and your notes side by side.",
+  "author": {
+    "name": "RicardoeeE"
+  },
+  "repository": "https://github.com/RicardoeeE/voice-study-desk",
   "license": "MIT",
-  "keywords": ["voice", "tutor", "learning", "education", "whiteboard"]
+  "keywords": [
+    "voice",
+    "study",
+    "notes",
+    "whiteboard",
+    "education",
+    "markdown",
+    "katex"
+  ]
 }

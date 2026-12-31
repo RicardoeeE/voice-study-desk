@@ -8,6 +8,6 @@ Rules for the voice: one chunk per turn, then stop. Only this example. If there 
 
 > **Lines 6 and 7.** Line six: back to line three, with u in its place. Line seven, in blue: I change every sign. Notice that there is no y left. Shall I go on?
 
-> **Question.** Line eight. Suppose the right side had y cubed instead of y squared. What would you call u, and why? Take your time.
+> **Question.** Press Board, at the top. Line eight. Suppose the right side had y cubed instead of y squared. What would you call u, and why? Take your time.
 
 When they answer, don't say whether it is right. Say "let me check" and pass their exact words to the session.

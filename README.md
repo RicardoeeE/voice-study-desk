@@ -1,66 +1,80 @@
-# voice-tutor
+# voice-study-desk
 
-**A Claude Code skill that teaches you out loud, with a board on screen.**
+**See a board and your notes while you talk to Claude Code.**
 
 **English** · [Español](README.es.md)
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) ![Dependencies: none](https://img.shields.io/badge/dependencies-none-2ea44f) ![Status: experimental](https://img.shields.io/badge/status-experimental-orange)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) ![Python packages: none](https://img.shields.io/badge/python_packages-none-2ea44f) ![Status: early](https://img.shields.io/badge/status-early-orange)
 
-<img src="docs/demo.gif" alt="Re-enacted call: the numbered sheet on the left and the conversation on the right. Claude asks about line eight, the learner answers, and the sheet changes" width="860">
+<img src="docs/desk.gif" alt="The study desk. On the left, a numbered sheet about a Bernoulli equation; on the right, notes on the same section. The notes hide for the question, and then both sides come back with the solution" width="860">
 
-<sub>Re-enacted with the example in this repo. A real call has sound. <a href="docs/demo.mp4">Watch as MP4</a>.</sub>
+<sub>The real page, with the made-up example in this repo. The captions show what a call would say; it is not a recorded call.</sub>
 
-Claude Code can now [hold a voice conversation](https://claude.com/changelog/voice-conversations-in-claude-code). I tried to study with it and kept getting lost: it read
-formulas out loud, talked for too long, and answered its own questions. This skill is the set of rules that came out of those calls.
+[Voice conversations in Claude Code](https://claude.com/changelog/voice-conversations-in-claude-code) are handy for going over a topic, but the call does not show my notes or a board. I wanted
+to look at both while listening. This skill is an extra for those calls: one page with both, and a few rules so the voice goes line by line.
 
-## What it does
+## What you get
 
-1. **One sheet, not slides.** The whole development in 7 to 10 numbered lines, so you can both say "line 5".
-2. **A short script for the voice.** At most 45 words at a time, then it stops.
-3. **It asks you to use the idea on a new case,** in your own words. Claude is told to keep the answer off the sheet and out of the script.
-4. **The board changes while you talk.** Open one page in your browser; it follows by itself.
-5. **It writes down what you understood,** from the transcript and in your own words.
+- **A board:** one development in numbered lines, so "go back to line 5" means something.
+- **Your notes next to it:** a Markdown file with formulas, tables and images, opened at the section you ask for.
+- **A page that Claude can change during the call:** a new sheet, or a jump to another section. One button hides the notes when it asks you something.
+- **A script for the voice:** short chunks, and a question at the end that it is told not to answer for you.
+- **A note after the call,** written by Claude from the transcript: how far you got, your explanation and your doubts.
 
 ## Try it
 
-You need Python 3.9 or later and the Code tab of Claude Desktop, with voice conversations: a beta that
-[comes with paid plans](https://claude.com/changelog/voice-conversations-in-claude-code). Use a local session, not a cloud one, because the board is a file on your computer. In Claude Code:
+You need Python 3.9 or later and the Code tab of Claude Desktop, with voice conversations (beta, on paid plans). Use a local session, not a cloud one. In Claude Code:
 
 ```
-/plugin marketplace add RicardoeeE/voice-tutor
-/plugin install voice-tutor@voice-tutor
+/plugin marketplace add RicardoeeE/voice-study-desk
+/plugin install voice-study-desk@voice-study-desk
 ```
 
-Or copy `skills/voice-tutor` into `~/.claude/skills/`. Then, in the project where your notes are:
+Then, in the project where your notes are, ask:
 
-> Prepare a call about Bernoulli equations
+> Prepare a call about section 1.2 of my notes
 
-Open the link it gives you, check that you see the sheet, and press **Talk to Claude**.
+Open the link it gives you, check that you see today's section, and press **Talk to Claude**.
 
-## See it without calling
+**Three ways to look at it**
 
-[`example/`](example) has a full lesson: both sheets and both halves of the script. To put it on a board:
+| Where | How |
+|---|---|
+| A second screen, or half of this one | Open the link in your browser. This is how I use it |
+| Inside the Claude app | Ask Claude to serve it and open it in the app's browser pane |
+| Without a call, or without Claude | It is only a page. Run the command below |
 
 ```
-python skills/voice-tutor/sheet.py example/sheet_1.txt --board board
+git clone https://github.com/RicardoeeE/voice-study-desk
+cd voice-study-desk
+python skills/voice-study-desk/desk.py desk --sheet example/sheet_1.txt --notes example/notes.md --go 1.2
 ```
 
-Run it again with `sheet_2.txt` and the open page changes on its own. If `python` is not found, use `python3`.
+Run it again with `--sheet example/sheet_2.txt` and the open page changes. If `python` is not found, use `python3`.
 
-## What is not proven
+## Where it comes from
 
-- **It is experimental.** The rules come from one student's calls. I have not measured whether you learn more with it.
-- Nothing forces the voice to follow the script. It sometimes wanders; the skill says what to do then.
-- The sheet writes exponents, not subscripts, stacked fractions or matrices. For those, Claude makes an SVG.
-- `call_log.py` reads a local transcript format that is not documented, so an update could break it.
+I study mechanical engineering, and this is what I use for differential equations and linear algebra. The rules come from my own calls. For example, "don't do sums out loud, put them on the
+board" is there because that is where I kept getting lost.
+
+The notes are the other half. I am refining a way to make them, always in the same shape: idea, formula, why, method and typical mistake. [The example](example/notes.md) follows it, but yours
+can have any shape.
+
+## What it does not do
+
+- **It is early, and I have not measured whether you learn more or faster.** There is one user: me.
+- Nothing forces the voice to follow the script. The script allows 45 words per turn; in the first call I measured with it, half the turns were longer than 51.
+- The board writes exponents, not stacked fractions or matrices. For those, Claude draws an SVG. The notes show full formulas.
+- Notes: common Markdown, `$...$`, `$$...$$`, `\(...\)`, `\[...\]`, local images and Obsidian callouts. No footnotes, no images from the web and no links between notes.
+- The log reads a transcript format that is not documented, so an update could break it.
 
 ## Privacy
 
-The scripts have no network code. `call_log.py` reads the transcripts Claude Code keeps in `~/.claude/projects`, and prints them in your session. Notes and call logs
-stay in your project: check them before you push it anywhere.
+The scripts send nothing anywhere, and the page loads nothing from the internet. The log reads the transcripts that Claude Code keeps in `~/.claude/projects` and shows them in your session. Your notes and logs stay in
+your project: check them before you push it anywhere.
 
 ## Help
 
-Did it lose you in a call? [Open an issue](https://github.com/RicardoeeE/voice-tutor/issues) with the topic, the line where you got lost and what the voice said. That is how the rules get better.
+Did it lose you? [Open an issue](https://github.com/RicardoeeE/voice-study-desk/issues) with the topic, the line and what the voice said.
 
-Tests: `python -m unittest discover tests`. MIT license. Not affiliated with Anthropic.
+Tests: `python -m unittest discover tests`. MIT license; formulas by [KaTeX](https://katex.org) (MIT). Not affiliated with Anthropic.

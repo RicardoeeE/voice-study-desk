@@ -1,12 +1,14 @@
 {
-  "name": "voice-tutor",
-  "description": "A voice tutor for Claude Code.",
-  "owner": { "name": "RicardoeeE" },
+  "name": "voice-study-desk",
+  "description": "A study desk for Claude Code voice calls: a live board and your notes side by side.",
+  "owner": {
+    "name": "RicardoeeE"
+  },
   "plugins": [
     {
-      "name": "voice-tutor",
+      "name": "voice-study-desk",
       "source": "./",
-      "description": "Learn a topic by voice with Claude Code, with a live board on screen."
+      "description": "A study desk for Claude Code voice calls: a live board and your notes side by side."
     }
   ]
 }

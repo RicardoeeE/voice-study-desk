@@ -1,0 +1,82 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Study desk</title>
+<meta http-equiv="Content-Security-Policy" content="img-src 'self' file: data:; connect-src 'none'">
+<link rel="stylesheet" href="katex/katex.min.css"><script src="katex/katex.min.js"></script>
+<style>
+:root{--bg:#fcfcf8;--line:#d9d9d0;--ink:#222;--card:#fff;--head:#f1f1ea;--accent:#0a7ea4;--grip:#8a8a80;--p:50%}
+:root.night{--bg:#1b1c1e;--line:#3a3c40;--ink:#d6d3cb;--card:#26282b;--head:#26282b;--accent:#58b7d8;--grip:#85888e;color-scheme:dark}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+html,body{overflow:clip}body{display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font-family:"Segoe UI",sans-serif}
+:focus-visible{outline:3px solid #e07b00;outline-offset:2px}
+nav{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:6px;border-bottom:1px solid var(--line)}
+nav button{font:15px "Segoe UI",sans-serif;padding:5px 16px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:inherit;cursor:pointer}
+nav button[aria-pressed=true]{background:#0a7ea4;border-color:#0a7ea4;color:#fff}
+#night{margin-left:20px}
+main{flex:1;min-height:0;display:flex;position:relative}
+#board{flex:0 0 var(--p);min-width:160px;min-height:120px;display:grid;place-items:center;padding:12px}
+#sheet{width:100%;height:100%;object-fit:contain;background:none;position:absolute;inset:0;padding:12px}#board{position:relative}
+.night #sheet{filter:invert(.88) hue-rotate(180deg)}
+#bar{flex:0 0 11px;display:grid;place-items:center;cursor:col-resize;background:var(--line);touch-action:none}
+#bar::after{content:"";width:5px;height:48px;border-radius:3px;background:var(--grip)}
+.drag{user-select:none}
+#notes{flex:1;min-width:0;min-height:0;overflow:auto;container-type:inline-size}#notes:focus-visible{outline:none}
+article{max-width:37em;margin:0 auto;padding:1.2em 1.5em 50vh;font-size:clamp(19px,.6cqi + 16px,24px);line-height:1.6;overflow-wrap:break-word}
+h1{font-size:1.5em;line-height:1.25;margin:.2em 0 .6em}h2{font-size:1.28em;margin:1.8em 0 .5em}h3{font-size:1.13em;margin:1.6em 0 .4em}h4{font-size:1em;margin:1.3em 0 .3em}
+ul,ol{padding-left:1.4em}li{margin:.35em 0}a{color:var(--accent)}hr{border:0;border-top:1px solid var(--line);margin:1.6em 0}
+.table,.f,pre{overflow-x:auto}.f{margin:.9em 0;padding:.1em 0}table{border-collapse:collapse;font-size:.92em;line-height:1.45}td,th{min-width:5em;border:1px solid var(--line);padding:.45em .6em;text-align:left;vertical-align:top}th{background:var(--head)}
+code,pre{background:var(--head);border-radius:4px;font-size:.9em}code{padding:0 .3em}pre{padding:.8em}
+blockquote{margin:1em 0;padding:.1em 1em;border-left:4px solid var(--accent)}
+summary{cursor:pointer;color:var(--accent)}details{margin:.6em 0}
+mark{background:color-mix(in srgb,#ffd84d 60%,transparent);color:inherit}
+img{max-width:100%;height:auto;background:#fff}.night article img{filter:brightness(.8)}.night article img[src*=".svg"]{filter:invert(.88) hue-rotate(180deg)}
+.here{animation:here 2.5s}@keyframes here{0%,60%{background:color-mix(in srgb,var(--accent) 30%,transparent)}}
+.only-board #notes,.only-board #bar,.only-notes #bar,.only-notes #board{display:none}.only-board #board{flex:1}
+@media(max-width:1000px){main{flex-direction:column}#bar{cursor:row-resize}#bar::after{width:48px;height:5px}}
+</style>
+<nav><button data-v="only-board">Board</button><button data-v="">Both</button><button data-v="only-notes">Notes</button><button id="night">Night</button></nav>
+<main><section id="board"><p id="wait">Waiting for the first sheet…</p><img id="sheet" alt="Current sheet" hidden></section>
+<div id="bar" role="separator" tabindex="0" aria-label="Split" aria-valuemin="20" aria-valuemax="80"></div>
+<section id="notes" tabindex="0" aria-label="Notes"><article>@BODY@</article></section></main>
+<script>
+const DOC=@DOC@,NOTES=@NOTES@
+let shown=''
+const R=document.documentElement,$=s=>document.querySelector(s),m=$('main'),b=$('#bar'),T=$('#notes'),N=$('#night'),bs=[...document.querySelectorAll('nav button[data-v]')]
+const get=k=>{try{return localStorage['desk:'+k]}catch{}},set=(k,v)=>{try{localStorage['desk:'+k]=v}catch{}}
+// Formulas
+let bad=0
+for(const d of document.querySelectorAll('.f,.m')){const t=d.textContent;// This KaTeX fails on a middle dot inside \text{}: move it out.
+const u=t.replace(/\\text\{[^{}]*\}/g,x=>x.replace(/·/g,'}\\cdot\\text{'));try{katex.render(u,d,{displayMode:d.className==='f',strict:false})}catch(e){bad++;d.textContent=t;d.title=e.message}}
+R.dataset.bad=bad
+// Views, split and night mode are remembered
+let waiting=''
+const view=v=>{m.className=v;bs.forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));set('v',v);if(waiting&&v!=='only-board'){const n=waiting;waiting='';R.dataset.go=go(n)}}
+const split=()=>parseFloat(getComputedStyle(R).getPropertyValue('--p'))
+const place=v=>{v=Math.min(80,Math.max(20,v||50));R.style.setProperty('--p',v+'%');b.setAttribute('aria-valuenow',Math.round(v))}
+const night=s=>{R.classList.toggle('night',s);N.setAttribute('aria-pressed',s)}
+bs.forEach(x=>x.onclick=()=>view(x.dataset.v))
+view(['','only-board','only-notes'].includes(get('v'))?get('v'):'');place(+get('p'));night(get('night')==='1')
+N.onclick=()=>{night(!R.classList.contains('night'));set('night',+R.classList.contains('night'))}
+const drop=()=>{if(m.classList.contains('drag')){m.classList.remove('drag');set('p',split())}}
+b.onpointerdown=e=>{if(e.button)return;b.setPointerCapture(e.pointerId);m.classList.add('drag')}
+b.onpointermove=e=>{if(!e.buttons)drop();if(!m.classList.contains('drag'))return;const r=m.getBoundingClientRect();place(innerWidth<=1000?(e.clientY-r.top)/r.height*100:(e.clientX-r.left)/r.width*100)}
+b.onpointerup=b.onpointercancel=b.onlostpointercapture=drop
+b.onkeydown=e=>{const d={ArrowLeft:-3,ArrowUp:-3,ArrowRight:3,ArrowDown:3}[e.key];if(d){e.preventDefault();place(split()+d);set('p',split())}}
+b.ondblclick=()=>{place(50);set('p',50)}
+// Reading position: the block at the top, not pixels, so it survives a change of width
+const blocks=[...$('article').children],key='pos:'+DOC
+const save=()=>{if(!T.clientHeight)return;const y=T.getBoundingClientRect().top,i=blocks.findIndex(x=>x.getBoundingClientRect().bottom>y+1);if(i>=0){const r=blocks[i].getBoundingClientRect();set(key,i+' '+(y-r.top)/(r.height||1))}}
+let t;T.onscroll=()=>{clearTimeout(t);t=setTimeout(save,300)}
+const restore=()=>{const[i,f]=(get(key)||'').split(' ').map(Number),h=blocks[i];if(h){const r=h.getBoundingClientRect();T.scrollTop+=r.top-T.getBoundingClientRect().top+f*r.height}}
+// Only the notes scroll: scrollIntoView would drag the whole page and hide the buttons
+const jump=h=>{T.scrollTop+=h.getBoundingClientRect().top-T.getBoundingClientRect().top-12}
+$('article').addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;e.preventDefault();const h=document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)));if(h){for(let d=h.closest('details');d;d=d.parentElement.closest('details'))d.open=true;jump(h)}})
+// Jump to a section by its number ("2.1") or by words of its title
+const go=n=>{const re=/^\d+(\.\d+)*$/.test(n)?new RegExp('^\\D*'+n.replace(/[.]/g,'\\.')+'(?![\\d]|\\.\\d)'):{test:x=>x.toLowerCase().includes(n.toLowerCase())},h=[...document.querySelectorAll('article h1,article h2,article h3,article h4,article summary')].find(x=>re.test(x.textContent.trim()));if(!h)return false
+for(let d=h.closest('details');d;d=d.parentElement.closest('details'))d.open=true
+jump(h);document.querySelectorAll('.here').forEach(x=>x.classList.remove('here'));void h.offsetWidth;h.classList.add('here');return true}
+// Orders from the session: now.js, every second
+window.DESK=a=>{if(a.sheet&&a.sheet!==shown)sheet(a.sheet);if(a.notes!==NOTES)return location.reload();const fresh=k=>{const o=a[k];if(!o||o[0]===get('done-'+k))return null;set('done-'+k,o[0]);return o[1]},v=fresh('view'),n=fresh('go')
+if(v!=null)view(v);if(n){if(m.className==='only-board')waiting=n;else R.dataset.go=go(n)}}
+const sheet=v=>{const i=new Image();i.onload=()=>{$('#sheet').src=i.src;$('#sheet').hidden=false;$('#wait').hidden=true;shown=v};i.src='sheet.svg?'+v}
+const look=()=>{const s=document.createElement('script');s.src='now.js?'+Date.now();s.onload=s.onerror=()=>s.remove();document.head.append(s)}
+onload=()=>{restore();T.focus({preventScroll:true});look();setInterval(look,1000)}
+</script></html>
