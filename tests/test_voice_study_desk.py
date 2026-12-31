@@ -98,11 +98,12 @@ class Desk(unittest.TestCase):
 
     def test_images_are_copied_and_remote_ones_are_not_fetched(self):
         base = self.dir.parent
-        (base / "a b.png").write_bytes(b"x")
+        for name in ("a b.png", "c (1).png", "d e.png", "ñ.png"):
+            (base / name).write_bytes(b"x")
         (base / "secret.txt").write_text("x", encoding="utf-8")
-        (base / "n.md").write_text("![i](a%20b.png) ![i](<a b.png>)\n\n![s](secret.txt)\n\n<img src=\"a b.png\">\n", encoding="utf-8")
+        (base / "n.md").write_text('![i](a%20b.png) ![i](<c (1).png>)\n\n![i](d e.png)\n\n<img src="ñ.png">\n\n![s](secret.txt)\n', encoding="utf-8")
         self.run_desk("--notes", base / "n.md")
-        self.assertEqual(len(list((self.dir / "media").iterdir())), 1)
+        self.assertEqual(len(list((self.dir / "media").iterdir())), 4)
         self.assertNotIn("file:///", (self.dir / "desk.html").read_text(encoding="utf-8").split("<article>")[1].split("</article>")[0])
 
     def test_serve_only_answers_this_computer(self):

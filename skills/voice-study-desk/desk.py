@@ -36,7 +36,7 @@ BLOCK = re.compile(r'\s*(\$\$|\\\[|```|>|#{1,6} |</?details|<summary|<a id)')
 
 
 def url(u, base, image=False):
-    u = u.strip().strip('<>')
+    u = u.strip().replace('\0', '')
     if re.match(r'data:image/' if image else r'(https?:|#)', u, re.I): return html.escape(u)
     if re.match(r'[a-z][a-z+.-]+:', u, re.I): return '#'
     path = base / u
@@ -66,6 +66,7 @@ def inline(s, base):
     s = re.sub(r'\\\((.+?)\\\)', lambda m: keep(f'<span class="m">{html.escape(m[1])}</span>'), s)
     s = re.sub(r'\$\$(.+?)\$\$', lambda m: keep(f'<span class="m">{html.escape(m[1])}</span>'), s)
     s = re.sub(r'(?<![\\$])\$(?=\S)([^$\n]+?)(?<=\S)\$(?![\d$])', lambda m: keep(f'<span class="m">{html.escape(m[1])}</span>'), s)
+    s = re.sub(r'\]\(<([^<>]*)>\)', lambda m: '](' + m[1].replace(' ', '%20').replace('(', '%28').replace(')', '%29') + ')', s)
     s = TAG.sub(tag, s)
     s = html.escape(s, quote=False)
     s = re.sub(r'!\[([^\]]*)\]\(((?:[^()]|\([^()]*\))+)\)', lambda m: keep(f'<img alt="{html.escape(html.unescape(m[1]))}" src="{url(html.unescape(m[2]), base, image=True)}">'), s)
