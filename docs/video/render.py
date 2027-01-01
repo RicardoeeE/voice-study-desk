@@ -48,16 +48,15 @@ def stills():
             shot(f"slow{n}")
         desk("--sheet", thermo / "sheet.txt", "--drawing", thermo / "drawing.svg", "--view", "board")
         shot("question")
-        for name, folder, go in (("circuit", "circuits", "3.1"), ("algebra", "linear-algebra", "4.1"), ("bernoulli", "", "1.2")):
+        for name, folder, go in (("circuit", "circuits", "3.1"), ("algebra", "linear-algebra", "4.1"), ("day", "plan-a-day", "1.1"), ("buy", "what-to-buy", "2.1"), ("sofa", "will-it-fit", "3.1")):
             source = example / folder
-            drawing = ["--drawing", source / "drawing.svg"] if folder else []
-            lines = (source / ("sheet.txt" if folder else "sheet_1.txt")).read_text(encoding="utf-8").splitlines()
+            drawing = ["--drawing", source / "drawing.svg"]
+            lines = (source / "sheet.txt").read_text(encoding="utf-8").splitlines()
             part.write_text(lines[0], encoding="utf-8")
             desk("--sheet", part, *drawing, "--notes", source / "notes.md", "--go", go, "--view", "both")
             shot(f"{name}1", 5200)
-            if folder:  # only the drawing, while the question is asked
-                desk("--sheet", source / "drawing.svg")
-                shot(f"{name}0")
+            desk("--sheet", source / "drawing.svg")  # only the drawing, while the question is asked
+            shot(f"{name}0")
             for n in range(2, len(lines)):
                 part.write_text("\n".join(lines[:n]), encoding="utf-8")
                 desk("--sheet", part, *drawing)
@@ -90,7 +89,7 @@ def video():
         list(pool.map(shoot, [frames[k::WORKERS] for k in range(WORKERS)]))
     source = ["-framerate", FPS, "-i", FRAMES / "%05d.jpg"]
     ffmpeg(*source, "-i", STILLS / "track.wav", "-vf", "scale=in_range=full:out_range=tv,format=yuv420p", "-c:a", "aac", "-b:a", "160k", "-shortest", "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-movflags", "+faststart", HERE.parent / "desk.mp4")
-    ffmpeg("-t", "60.5", *source, "-vf", "fps=4,scale=900:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=80[p];[b][p]paletteuse=dither=none:diff_mode=rectangle",
+    ffmpeg("-t", total - 8, *source, "-vf", "fps=4,scale=900:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=80[p];[b][p]paletteuse=dither=none:diff_mode=rectangle",
            HERE.parent / "desk.gif")
     ffmpeg("-i", STILLS / "thermo6.png", "-vf", "scale=1440:-1", HERE.parent / "desk.png")
 

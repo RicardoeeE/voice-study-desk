@@ -19,17 +19,27 @@ Funciona en el chat y en llamada. La skill es gratis; necesitas Claude Code.
 - **Una pregunta al final, para ti.** Claude tiene orden de esperar tu respuesta. Si le pides la solución, te la enseña: es una instrucción, no un candado.
 - **Una nota al colgar,** que escribe Claude desde la transcripción: hasta dónde has llegado, tu explicación y tus dudas.
 
-## Probarla
+## Cómo empezar
 
-Hace falta Python 3.9 o posterior y la pestaña Code de Claude Desktop, con conversaciones de voz (beta, en planes de pago). La sesión, local y no en la nube. En Claude Code:
+Hace falta la pestaña Code de [Claude Desktop](https://claude.com/download) y Python 3.9 o posterior. No hay que descargar nada más.
 
-```
-/plugin marketplace add RicardoeeE/voice-study-desk
-/plugin install voice-study-desk@voice-study-desk
-```
+1. **Abre** en Claude Code la carpeta de tus apuntes, en Markdown (`.md`). Si los tienes en PDF, pide antes a Claude que pase un tema y revísalo.
+2. **Pega** estas dos líneas, una cada vez:
 
-Después, en el proyecto de tus apuntes: «prepárame una llamada del apartado 1.2». Se ve en el navegador, en otra pantalla o al lado del chat, y también dentro de la app de Claude.
-La skill está escrita en inglés, pero habla en tu idioma.
+   ```
+   /plugin marketplace add RicardoeeE/voice-study-desk
+   /plugin install voice-study-desk@voice-study-desk
+   ```
+
+3. **Pregunta** tu duda tal cual: «no entiendo por qué el trabajo a temperatura constante lleva un logaritmo. Ponlo en la pizarra».
+4. **Abre** el enlace que te da. Desde ahí cambia sola.
+5. Si te pierdes, **di la línea:** «me pierdo en la línea 3».
+
+**Hablando,** como en el vídeo: pide una llamada sobre tu duda y pulsa **Talk to Claude** cuando la página esté lista (beta, en planes de pago).
+
+**¿Qué modelo?** Con una sola prueba de cada uno: Sonnet con esfuerzo bajo o medio dio la pizarra más clara; Opus explicó más a fondo, pero con demasiado texto; Haiku acertó, sin dibujo.
+
+**No solo para estudiar:** [organizar el día](example/plan-a-day), [qué nevera comprar](example/what-to-buy) o [si cabe un sofá](example/will-it-fit). La skill está en inglés, pero habla en tu idioma.
 
 ## De dónde sale
 

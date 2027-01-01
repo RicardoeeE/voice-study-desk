@@ -13,15 +13,21 @@ body{width:1920px;height:1080px;overflow:hidden;background:#20231f;font-family:"
 #cap span{font-size:44px;line-height:1.18;font-weight:500}
 .claude{background:#f0b35a;color:#20231f}.me{background:#7cc4dd;color:#20231f}.topic{background:#fcfcf8;color:#20231f}
 #note{position:absolute;left:0;right:0;bottom:13px;text-align:center;font-size:21px;color:#a9ada3}
-#end{position:absolute;inset:0;background:#20231f;padding:0 190px;display:flex;flex-direction:column;justify-content:center}
+#end{position:absolute;inset:0;background:#20231f;padding:0 170px;display:flex;flex-direction:column;justify-content:center}
 #end h1{font-size:94px;line-height:1.1;letter-spacing:-2px;font-weight:650}
-#end p{font-size:43px;line-height:1.42;margin-top:34px;color:#c9ccc2}
-#end p.url{color:#7cc4dd;font-weight:600}
+#end p{font-size:34px;line-height:1.42;margin-top:38px;color:#c9ccc2}
+#end p.url{color:#7cc4dd;font-weight:600;margin-top:10px}
+#end ol{margin:30px 0 0;padding-left:62px;font-size:46px;line-height:1.35}#end li{margin-top:22px}#end li b{color:#f0b35a}
+#end code{display:block;margin-top:16px;background:#0f110e;border-radius:12px;padding:18px 26px;font:36px/1.45 Consolas,Menlo,monospace;color:#fcfcf8}
 </style>
 <div id="page"><div id="cam"></div></div>
 <div id="cap"><b></b><span></span></div>
 <div id="note">The real page with made-up examples. Both voices are AI-generated: this is not a recorded call.</div>
-<div id="end"><h1>A whiteboard for Claude Code,<br>next to your own notes.</h1><p>The skill is free and open source. You need Claude Code.<br>Early version: one user, nothing measured yet.</p><p class="url">github.com/RicardoeeE/voice-study-desk</p></div>
+<div id="end"><h1>How to start</h1>
+<ol><li><b>Open</b> the folder with your notes in Claude Code (Markdown files)</li>
+<li><b>Paste</b> two lines:<code>/plugin marketplace add RicardoeeE/voice-study-desk<br>/plugin install voice-study-desk@voice-study-desk</code></li>
+<li><b>Ask</b> your doubt, and say the line where you get lost</li></ol>
+<p>The skill is free; you need Claude Code. Early version, nothing measured yet.</p><p class="url">github.com/RicardoeeE/voice-study-desk</p></div>
 <script src="stills/timeline.js"></script>
 <script>
 // Everything depends only on t, so each frame can be drawn on its own. voices.py writes the timeline from the voices;

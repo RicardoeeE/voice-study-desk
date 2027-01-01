@@ -216,6 +216,15 @@ class Desk(unittest.TestCase):
             self.assertIsNone(why_not(svg), folder.name)
             self.assertEqual(xml.dom.minidom.parseString(svg).documentElement.getAttribute("width"), "620")
 
+    def test_numbers_are_not_repeated_and_long_sheets_with_a_drawing_warn(self):
+        self.assertIn(">Start: 5. ok<", sheet.sheet(["1. Start: 5. ok"] + ["a"] * 6)[0])
+        self.assertIn(">3. is not its number<", sheet.sheet(["3. is not its number"] + ["a"] * 6)[0])
+        long = self.dir.parent / "long.txt"
+        long.write_text("\n".join(["a line that is long enough to need a second row, for sure"] * 8), encoding="utf-8")
+        code, out = self.run_desk("--sheet", long, "--drawing", self.example / "circuits/drawing.svg")
+        self.assertEqual(code, 1)
+        self.assertIn("look small", out)
+
     def test_a_bad_drawing_is_not_shown(self):
         bad = self.dir.parent / "bad.svg"
         bad.write_text('<svg xmlns="http://www.w3.org/2000/svg"><script>a</script></svg>', encoding="utf-8")

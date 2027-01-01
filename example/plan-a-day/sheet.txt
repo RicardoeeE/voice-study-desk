@@ -1,0 +1,7 @@
+Fixed things first: class and the dentist
+blue: The report goes while you are fresh
+Shopping: the shop is next to the dentist
+The gym goes last: it clears your head
+blue: Lunch, and nothing else until 16:30
+The report gets 2 h 30. You wrote 3 h
+green: What gives: the gym, or lunch?

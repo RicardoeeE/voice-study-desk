@@ -1,0 +1,7 @@
+The room is 3.60 by 2.60 m
+The sofa is 2.20 m long: the wall is enough
+blue: Across: $2.60 − 0.95 − 0.40 = 1.25 m$
+To walk past you want about 0.80 m: fine
+The door opens without touching anything
+Still to check: the stairs and the lift
+green: Is the front door wider than 0.95 m?

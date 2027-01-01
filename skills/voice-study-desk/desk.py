@@ -378,6 +378,9 @@ def main(argv=None):
             if drawing is None:
                 print("\n".join(problems))
                 return 1
+            rows = sheets.size(sheets.ET.fromstring(svg))[1] / sheets.STEP
+            if rows > 8.5:
+                warnings.append("with a drawing above, this many rows look small: use 7 or 8 short lines")
             svg = sheets.with_drawing(svg, drawing)
         write(a.dir / "sheet.svg", svg)
         state["sheet"] = uuid.uuid4().hex[:8]

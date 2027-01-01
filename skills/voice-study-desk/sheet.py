@@ -75,6 +75,7 @@ def sheet(lines):
         line = re.sub(r"[\x00-\x1f\x7f]", " ", line)
         m = re.match(r"(blue|green|red):\s*(.*)", line)
         colour, text = (COLOURS[m[1]], m[2]) if m else ("#222222", line)
+        text = re.sub(rf"^{i}[.)]\s+", "", text)  # the number is already in the circle
         if text.count("$") % 2:
             warnings.append(f"line {i}: a $ is missing")
         outside = "".join(text.split("$")[::2])

@@ -1,0 +1,7 @@
+A costs 400 €. B costs 550 €: 150 € more
+A uses 300 kWh a year, B uses 200
+At 0.25 € per kWh, B saves 25 € a year
+blue: $150/25 = 6$ years until B wins
+In 10 years:  A, 1150 €.  B, 1050 €
+If you move house in 3 years, buy A
+green: How long will you keep it?

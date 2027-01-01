@@ -10,7 +10,7 @@
 
 <sub>The real page, with the made-up examples in this repo. <a href="docs/desk.mp4"><b>Watch it with sound</b></a>. Both voices are AI-generated and follow a script: it is not a recorded call.</sub>
 
-A chat answers a doubt with a wall of text. [A voice call](https://claude.com/changelog/voice-conversations-in-claude-code) reads you formulas you can't see. With this skill you ask, in theory or in a problem, and Claude looks in
+A chat answers a doubt with a wall of text. [A voice call](https://claude.com/changelog/voice-conversations-in-claude-code) reads you formulas you can't see. With this skill you ask, and Claude looks in
 the notes of your project, puts the steps on a board and opens your notes beside them. When you get lost you say "line 3", and it explains line 3.
 
 It works in the chat or in a voice call. The skill is free; you need [Claude Code](https://code.claude.com).
@@ -24,40 +24,55 @@ It works in the chat or in a voice call. The skill is free; you need [Claude Cod
 - **Rules for the voice:** short chunks, and no sums out loud: they go on the board.
 - **A note after the call,** written by Claude from the transcript: how far you got, your explanation and your doubts.
 
-## Try it
+## How to start
 
-You need Python 3.9 or later and the Code tab of Claude Desktop, with voice conversations (beta, on paid plans). Use a local session, not a cloud one. In Claude Code:
+You need the Code tab of [Claude Desktop](https://claude.com/download) and Python 3.9 or later. There is nothing else to download: the skill is a set of instructions for Claude and the page it uses.
 
-```
-/plugin marketplace add RicardoeeE/voice-study-desk
-/plugin install voice-study-desk@voice-study-desk
-```
+1. **Open** in Claude Code the folder with your notes. They must be Markdown files (`.md`). If yours are in PDF or Word, ask Claude to turn one chapter into Markdown first, and check it.
+2. **Paste** these two lines, one at a time:
 
-Then, in the project where your notes are, ask:
+   ```
+   /plugin marketplace add RicardoeeE/voice-study-desk
+   /plugin install voice-study-desk@voice-study-desk
+   ```
 
-> Prepare a call about section 1.2 of my notes
+3. **Ask** your doubt as you would say it: *I don't get why the work at constant temperature has a logarithm. Put it on the board.*
+4. **Open** the link Claude gives you, next to the chat or on a second screen. It changes by itself from then on.
+5. When you get lost, **say the line:** *I'm lost on line 3.*
 
-or ask about a doubt: *I don't see where the minus sign comes from in Bernoulli*.
+**To do it talking,** like in the video: ask for a call about your doubt, and press **Talk to Claude** when the page is ready. Voice calls are in beta and need a paid plan. Use a local session, not a cloud one.
 
-Open the link it gives you, check that you see today's section, and press **Talk to Claude**.
+**Which model and effort?** I gave the same doubt and notes to four set-ups, once each, so take it as a hint:
 
-**Three ways to look at it**
+| Model | What came out | Time |
+|---|---|---|
+| Haiku | Right, but it only rewrote the notes, with no drawing | 54 s |
+| **Sonnet, low effort** | A drawing and a good explanation, easy to read | 80 s |
+| Sonnet, medium effort | Much the same | 90 s |
+| Opus, medium effort | The deepest explanation, with too much text on the board | 121 s |
 
-| Where | How |
+I would start with Sonnet and low or medium effort, and move to Opus when something won't go in.
+
+## Not only for studying
+
+The notes can be any Markdown file: a to-do list, prices, the measurements of a room.
+
+| Ask | The board |
 |---|---|
-| A second screen, or half of this one | Open the link in your browser. This is how I use it |
-| Inside the Claude app | Ask Claude to serve it and open it in the app's browser pane |
-| Without a call, or without Claude | It is only a page. Run the command below |
+| [Plan my day](example/plan-a-day) | Your hours as bars, with the fixed things first |
+| [Which fridge should I buy?](example/what-to-buy) | What each one costs over the years, and where the lines cross |
+| [Will this sofa fit?](example/will-it-fit) | The room to scale, and the space left to walk past |
+| [Thermodynamics](example/thermodynamics), [circuits](example/circuits), [linear algebra](example/linear-algebra), [differential equations](example) | The drawing and the steps |
+
+To see one without Claude:
 
 ```
 git clone https://github.com/RicardoeeE/voice-study-desk
-cd voice-study-desk
-cd example/thermodynamics
-python ../../skills/voice-study-desk/desk.py desk --sheet sheet.txt --drawing drawing.svg --notes notes.md --go 2.1
+cd voice-study-desk/example/what-to-buy
+python ../../skills/voice-study-desk/desk.py desk --sheet sheet.txt --drawing drawing.svg --notes notes.md
 ```
 
-Run it again with `--sheet sheet_line_3.txt` and the open page changes. There are also [circuits](example/circuits), [linear algebra](example/linear-algebra) and
-[differential equations](example). If `python` is not found, use `python3`.
+If `python` is not found, use `python3`. To see the page inside the Claude app, ask Claude to serve it and open it in the app's browser pane.
 
 ## Where it comes from
 
