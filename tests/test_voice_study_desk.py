@@ -37,14 +37,14 @@ def run(f, *args):
 
 class Sheet(unittest.TestCase):
     def test_example_is_clean_and_valid_svg(self):
-        for name in ("sheet_1.txt", "sheet_2.txt"):
-            lines = (ROOT / "example" / name).read_text(encoding="utf-8").splitlines()
+        for name in ("sheet.txt", "sheet_solution.txt"):
+            lines = (ROOT / "examples/differential-equations" / name).read_text(encoding="utf-8").splitlines()
             svg, warnings = sheet.sheet(lines)
             self.assertEqual(warnings, [])
             xml.dom.minidom.parseString(svg)
 
     def test_second_sheet_starts_like_the_first(self):
-        a, b = [(ROOT / "example" / n).read_text(encoding="utf-8").splitlines() for n in ("sheet_1.txt", "sheet_2.txt")]
+        a, b = [(ROOT / "examples/differential-equations" / n).read_text(encoding="utf-8").splitlines() for n in ("sheet.txt", "sheet_solution.txt")]
         self.assertEqual(a[:-1], b[:len(a) - 1])
 
     def test_escapes_and_warns(self):
@@ -67,8 +67,8 @@ class Sheet(unittest.TestCase):
         self.assertEqual(sheet.wrap("a  $x$ b"), ["a  $x$ b"])
 
     def test_script(self):
-        for name in ("script_1.md", "script_2.md"):
-            self.assertEqual(run(sheet.main, "--script", str(ROOT / "example" / name))[0], 0)
+        for name in ("script.md", "script_solution.md"):
+            self.assertEqual(run(sheet.main, "--script", str(ROOT / "examples/differential-equations" / name))[0], 0)
         rows = list(sheet.check_script("> **L1.** short\n> but y = 2\n\n> no title\n\n> **L2.** one? two?\n"))
         self.assertEqual([bool(r[2]) for r in rows], [True, True, True])
 
@@ -78,7 +78,7 @@ class Desk(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.dir = Path(tmp.name, "my desk")
-        self.example = ROOT / "example"
+        self.example = ROOT / "examples/differential-equations"
 
     def state(self):
         return json.loads((self.dir / "now.js").read_text(encoding="utf-8")[5:-1])
@@ -87,7 +87,7 @@ class Desk(unittest.TestCase):
         return run(desk.main, str(self.dir), *map(str, args))
 
     def test_notes_and_sheet(self):
-        code, out = self.run_desk("--sheet", self.example / "sheet_1.txt", "--notes", self.example / "notes.md", "--go", "1.2", "--view", "both")
+        code, out = self.run_desk("--sheet", self.example / "sheet.txt", "--notes", self.example / "notes.md", "--go", "1.2", "--view", "both")
         self.assertEqual(code, 0, out)
         self.assertIn("file://", out)
         first = self.state()
@@ -97,7 +97,7 @@ class Desk(unittest.TestCase):
             self.assertIn(part, page)
         self.assertNotIn("@BODY@", page)
         self.assertTrue((self.dir / "katex/katex.min.js").is_file())
-        self.run_desk("--sheet", self.example / "sheet_2.txt")
+        self.run_desk("--sheet", self.example / "sheet_solution.txt")
         second = self.state()
         self.assertEqual([first[k] for k in ("notes", "go", "view")], [second[k] for k in ("notes", "go", "view")])
         self.assertNotEqual(first["sheet"], second["sheet"])
@@ -113,7 +113,7 @@ class Desk(unittest.TestCase):
         self.assertNotIn("file:///", (self.dir / "desk.html").read_text(encoding="utf-8").split("<article>")[1].split("</article>")[0])
 
     def test_serve_is_private(self):
-        self.run_desk("--sheet", self.example / "sheet_1.txt")
+        self.run_desk("--sheet", self.example / "sheet.txt")
         (self.dir / "private.md").write_text("x", encoding="utf-8")
         handler = type("H", (desk.Handler,), {"key": "k3y"})
         with desk.Server(("127.0.0.1", 0), functools.partial(handler, directory=str(self.dir))) as server:
@@ -209,8 +209,8 @@ class Desk(unittest.TestCase):
         self.assertLess(time.monotonic() - start, 20)
 
     def test_every_example_works(self):
-        for folder in sorted(p for p in self.example.iterdir() if p.is_dir()):
-            code, out = self.run_desk("--sheet", folder / "sheet.txt", "--drawing", folder / "drawing.svg", "--notes", folder / "notes.md", "--view", "both")
+        for folder in sorted(p for p in self.example.parent.iterdir() if p.is_dir()):
+            code, out = self.run_desk("--sheet", folder / "sheet.txt", *(["--drawing", folder / "drawing.svg"] if (folder / "drawing.svg").exists() else []), "--notes", folder / "notes.md", "--view", "both")
             self.assertEqual(code, 0, (folder.name, out))
             svg = (self.dir / "sheet.svg").read_text(encoding="utf-8")
             self.assertIsNone(why_not(svg), folder.name)
@@ -221,14 +221,14 @@ class Desk(unittest.TestCase):
         self.assertIn(">3. is not its number<", sheet.sheet(["3. is not its number"] + ["a"] * 6)[0])
         long = self.dir.parent / "long.txt"
         long.write_text("\n".join(["a line that is long enough to need a second row, for sure"] * 8), encoding="utf-8")
-        code, out = self.run_desk("--sheet", long, "--drawing", self.example / "circuits/drawing.svg")
+        code, out = self.run_desk("--sheet", long, "--drawing", self.example.parent / "circuits/drawing.svg")
         self.assertEqual(code, 1)
         self.assertIn("look small", out)
 
     def test_a_bad_drawing_is_not_shown(self):
         bad = self.dir.parent / "bad.svg"
         bad.write_text('<svg xmlns="http://www.w3.org/2000/svg"><script>a</script></svg>', encoding="utf-8")
-        self.assertEqual(self.run_desk("--sheet", self.example / "sheet_1.txt", "--drawing", bad)[0], 1)
+        self.assertEqual(self.run_desk("--sheet", self.example / "sheet.txt", "--drawing", bad)[0], 1)
         self.assertFalse((self.dir / "sheet.svg").exists())
 
     def test_unknown_section_is_reported(self):
@@ -237,7 +237,7 @@ class Desk(unittest.TestCase):
         self.assertIn("No section 9.9", out)
 
     def test_works_without_notes(self):
-        self.assertEqual(self.run_desk("--sheet", self.example / "sheet_1.txt")[0], 0)
+        self.assertEqual(self.run_desk("--sheet", self.example / "sheet.txt")[0], 0)
         self.assertIn("No notes yet", (self.dir / "desk.html").read_text(encoding="utf-8"))
 
     def test_bad_svg_is_not_shown(self):
@@ -283,6 +283,16 @@ class Desk(unittest.TestCase):
         self.assertNotIn("onerror", body)
         self.assertNotIn('href="javascript', body)
         self.assertIn("a &lt; b", body)
+
+
+class Repository(unittest.TestCase):
+    def test_links_between_files_work(self):
+        for page in [*ROOT.glob("*.md"), *ROOT.glob("docs/*.md"), *ROOT.glob("examples/*.md")]:
+            text = page.read_text(encoding="utf-8")
+            for link in re.findall(r'\]\(([^)\s]+)\)|(?:src|href)="([^"]+)"', text):
+                target = (link[0] or link[1]).split("#")[0]
+                if target and not target.startswith("http"):
+                    self.assertTrue((page.parent / target).exists(), f"{page.name}: {target}")
 
 
 class CallLog(unittest.TestCase):

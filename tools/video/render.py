@@ -1,9 +1,9 @@
-"""Make docs/desk.mp4, desk.gif and desk.png. Not needed to use the skill. Needs Playwright with Chrome, and ffmpeg.
+"""Make docs/desk.mp4 and docs/desk.gif. Not needed to use the skill. Needs Playwright with Chrome, and ffmpeg.
 
-  python docs/video/voices.py claude.mp3 learner.mp3   first, the voices and the timeline
-  python docs/video/render.py stills       photograph the real page while desk.py changes it
-  python docs/video/render.py 8 18 26      only those seconds, to look at them
-  python docs/video/render.py video        every frame, then the MP4 and the GIF
+  python tools/video/voices.py claude.mp3 learner.mp3   first, the voices and the timeline
+  python tools/video/render.py stills       photograph the real page while desk.py changes it
+  python tools/video/render.py 8 18 26      only those seconds, to look at them
+  python tools/video/render.py video        every frame, then the MP4 and the GIF
 """
 import shutil
 import subprocess
@@ -22,7 +22,7 @@ SIZE = {"width": 1280, "height": 720}
 
 def stills():
     STILLS.mkdir(exist_ok=True)
-    example = ROOT / "example"
+    example = ROOT / "examples"
     with tempfile.TemporaryDirectory() as d, sync_playwright() as p:
         def desk(*args):  # its exit code is 1 when a sheet has fewer lines than usual
             subprocess.run([sys.executable, str(ROOT / "skills/voice-study-desk/desk.py"), d, *map(str, args)], capture_output=True)
@@ -88,10 +88,9 @@ def video():
     with ThreadPoolExecutor(WORKERS) as pool:
         list(pool.map(shoot, [frames[k::WORKERS] for k in range(WORKERS)]))
     source = ["-framerate", FPS, "-i", FRAMES / "%05d.jpg"]
-    ffmpeg(*source, "-i", STILLS / "track.wav", "-vf", "scale=in_range=full:out_range=tv,format=yuv420p", "-c:a", "aac", "-b:a", "160k", "-shortest", "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-movflags", "+faststart", HERE.parent / "desk.mp4")
+    ffmpeg(*source, "-i", STILLS / "track.wav", "-vf", "scale=in_range=full:out_range=tv,format=yuv420p", "-c:a", "aac", "-b:a", "160k", "-shortest", "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-movflags", "+faststart", ROOT / "docs/desk.mp4")
     ffmpeg("-t", total - 8, *source, "-vf", "fps=4,scale=900:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=80[p];[b][p]paletteuse=dither=none:diff_mode=rectangle",
-           HERE.parent / "desk.gif")
-    ffmpeg("-i", STILLS / "thermo6.png", "-vf", "scale=1440:-1", HERE.parent / "desk.png")
+           ROOT / "docs/desk.gif")
 
 
 if __name__ == "__main__":

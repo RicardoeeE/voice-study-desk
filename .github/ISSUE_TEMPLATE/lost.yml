@@ -1,0 +1,15 @@
+name: It lost me
+description: The explanation was confusing, wrong or too fast
+labels: [explanation]
+body:
+  - type: input
+    id: topic
+    attributes: {label: What did you ask?, placeholder: Why does a voltage divider work?}
+    validations: {required: true}
+  - type: textarea
+    id: where
+    attributes: {label: Where did it lose you?, description: The line on the board, and what Claude said. Take out anything personal.}
+    validations: {required: true}
+  - type: input
+    id: model
+    attributes: {label: Model and effort, placeholder: "Sonnet, low"}

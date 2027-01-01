@@ -1,123 +1,114 @@
-# voice-study-desk
+<div align="center">
 
-**A whiteboard for Claude Code: it explains your doubt step by step next to your own notes, then asks you.**
+# Voice Study Desk
+
+**A whiteboard for Claude Code.**<br>
+It explains your doubt step by step next to your own notes, then asks you.
+
+[![Tests](https://github.com/RicardoeeE/voice-study-desk/actions/workflows/tests.yml/badge.svg)](https://github.com/RicardoeeE/voice-study-desk/actions/workflows/tests.yml)
+[![Release](https://img.shields.io/github/v/release/RicardoeeE/voice-study-desk)](https://github.com/RicardoeeE/voice-study-desk/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 **English** · [Español](README.es.md)
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) ![Python packages: none](https://img.shields.io/badge/python_packages-none-2ea44f) ![Status: early](https://img.shields.io/badge/status-early-orange)
+<img src="docs/desk.gif" alt="A question about work in thermodynamics. The board fills with a p-V diagram and numbered steps, next to the notes. The learner gets lost on line 3, and the board explains that line. Then a circuit, eigenvectors, a day plan, two fridges and a sofa" width="860">
 
-<img src="docs/desk.gif" alt="A question about work in thermodynamics. The board fills with a p-V diagram and numbered steps, next to the notes. The learner gets lost on line 3, and the board explains that line. Then a circuit, eigenvectors and a differential equation" width="860">
+<sub><a href="docs/desk.mp4"><b>Watch it with sound</b></a> · The real page with made-up examples. Both voices are AI-generated and scripted: it is not a recorded call.</sub>
 
-<sub>The real page, with the made-up examples in this repo. <a href="docs/desk.mp4"><b>Watch it with sound</b></a>. Both voices are AI-generated and follow a script: it is not a recorded call.</sub>
+</div>
 
-A chat answers a doubt with a wall of text. [A voice call](https://claude.com/changelog/voice-conversations-in-claude-code) reads you formulas you can't see. With this skill you ask, and Claude looks in
-the notes of your project, puts the steps on a board and opens your notes beside them. When you get lost you say "line 3", and it explains line 3.
+A chat answers a doubt with a wall of text, and a voice call reads you formulas you can't see. With this skill, Claude looks for the doubt in the notes of your project, puts the steps on a board and opens your notes beside it.
+When you get lost you say *line 3*, and it explains line 3.
 
-It works in the chat or in a voice call. The skill is free; you need [Claude Code](https://code.claude.com).
+## Start in three steps
 
-## What you get
+You need [Claude Code](https://claude.com/download) on a computer, Python 3.9 or later, and your notes in Markdown (`.md`).
 
-- **A board:** the steps in numbered lines, with a drawing above when it helps: a p-V diagram, a circuit, vectors.
-- **Your notes next to it:** a Markdown file with formulas, tables and images, opened at the section you ask for.
-- **A page that Claude can change during the call:** a new sheet, or a jump to another section. One button hides the notes when it asks you something.
-- **A question at the end, for you.** Claude is told to wait for your answer. If you ask for the solution, it shows it: this is an instruction, not a lock.
-- **Rules for the voice:** short chunks, and no sums out loud: they go on the board.
-- **A note after the call,** written by Claude from the transcript: how far you got, your explanation and your doubts.
+**1. Open** the folder with your notes in Claude Code.
 
-## How to start
+**2. Paste** these lines, one at a time:
 
-You need the Code tab of [Claude Desktop](https://claude.com/download) and Python 3.9 or later. There is nothing else to download: the skill is a set of instructions for Claude and the page it uses.
+```
+/plugin marketplace add RicardoeeE/voice-study-desk
+/plugin install voice-study-desk@voice-study-desk
+```
 
-1. **Open** in Claude Code the folder with your notes. They must be Markdown files (`.md`). If yours are in PDF or Word, ask Claude to turn one chapter into Markdown first, and check it.
-2. **Paste** these two lines, one at a time:
+**3. Ask,** as you would say it, and open the link Claude gives you:
 
-   ```
-   /plugin marketplace add RicardoeeE/voice-study-desk
-   /plugin install voice-study-desk@voice-study-desk
-   ```
+> I don't get why the work at constant temperature has a logarithm. Put it on the board.
 
-3. **Ask** your doubt as you would say it: *I don't get why the work at constant temperature has a logarithm. Put it on the board.*
-4. **Open** the link Claude gives you, next to the chat or on a second screen. It changes by itself from then on.
-5. When you get lost, **say the line:** *I'm lost on line 3.*
+The page changes by itself from then on. To do it **talking**, ask for a call about your doubt and press **Talk to Claude** (beta, on paid plans).
 
-**To do it talking,** like in the video: ask for a call about your doubt, and press **Talk to Claude** when the page is ready. Voice calls are in beta and need a paid plan. Use a local session, not a cloud one.
+## What you can ask
 
-**Which model and effort?** I gave the same doubt and notes to four set-ups, once each, so take it as a hint:
-
-| Model | What came out | Time |
-|---|---|---|
-| Haiku | Right, but it only rewrote the notes, with no drawing | 54 s |
-| **Sonnet, low effort** | A drawing and a good explanation, easy to read | 80 s |
-| Sonnet, medium effort | Much the same | 90 s |
-| Opus, medium effort | The deepest explanation, with too much text on the board | 121 s |
-
-I would start with Sonnet and low or medium effort, and move to Opus when something won't go in.
-
-## Not only for studying
-
-The notes can be any Markdown file: a to-do list, prices, the measurements of a room.
-
-| Ask | The board |
+| | |
 |---|---|
-| [Plan my day](example/plan-a-day) | Your hours as bars, with the fixed things first |
-| [Which fridge should I buy?](example/what-to-buy) | What each one costs over the years, and where the lines cross |
-| [Will this sofa fit?](example/will-it-fit) | The room to scale, and the space left to walk past |
-| [Thermodynamics](example/thermodynamics), [circuits](example/circuits), [linear algebra](example/linear-algebra), [differential equations](example) | The drawing and the steps |
+| <img src="docs/img/thermodynamics.png" alt="A p-V diagram and its steps, next to the notes" width="400"><br>**Theory and problems**<br>[Thermodynamics](examples/thermodynamics) · [circuits](examples/circuits) · [linear algebra](examples/linear-algebra) · [differential equations](examples/differential-equations) | <img src="docs/img/what-to-buy.png" alt="What two fridges cost over ten years" width="400"><br>**What to buy**<br>[Two fridges](examples/what-to-buy), and the year when the cheap one stops being cheap |
+| <img src="docs/img/plan-a-day.png" alt="A day as coloured bars, next to a to-do list" width="400"><br>**A plan for the day**<br>[Your to-do list](examples/plan-a-day) as hours, with what doesn't fit | <img src="docs/img/will-it-fit.png" alt="A room to scale with a sofa" width="400"><br>**Will it fit?**<br>[The room to scale](examples/will-it-fit) and the space left to walk past |
 
-To see one without Claude:
+Every example is made up, and you can [open them without Claude](examples/README.md).
 
-```
-git clone https://github.com/RicardoeeE/voice-study-desk
-cd voice-study-desk/example/what-to-buy
-python ../../skills/voice-study-desk/desk.py desk --sheet sheet.txt --drawing drawing.svg --notes notes.md
-```
+## How it works
 
-If `python` is not found, use `python3`. To see the page inside the Claude app, ask Claude to serve it and open it in the app's browser pane.
+- **The board** has numbered lines, with a drawing above when the thing has a shape.
+- **Your notes** open at the right section: formulas, tables and images included.
+- **The last line is for you.** Claude is told to wait for your answer. If you ask for the solution, it shows it: an instruction, not a lock.
+- **In a call,** the voice speaks in short chunks and doesn't do sums out loud. They go on the board.
 
-## Where it comes from
+It is a [set of instructions](skills/voice-study-desk/SKILL.md) for Claude and a local page. Nothing else to install.
 
-I study mechanical engineering, and this is the public version of what I use for differential equations and linear algebra. The rules come from my own calls. For example, "don't do sums out loud, put them on the
-board" is there because that is where I kept getting lost.
+## Which model
 
-The notes are the other half. I am refining a way to make them, always in the same shape: idea, formula, why, method and typical mistake. [The example](example/notes.md) follows it, but yours
-can have any shape.
+**Sonnet, with low or medium effort.** Move to Opus when something won't go in. I gave the same doubt once to each, so take it as a hint:
 
-## Why not just ask Claude?
+| Model | The board it made | Time |
+|---|---|---|
+| Haiku | Right, but it rewrote the notes, with no drawing | 54 s |
+| **Sonnet, low effort** | Short and clear, with a drawing | 80 s |
+| Sonnet, medium effort | Much the same | 90 s |
+| Opus, medium effort | The deepest explanation, with too much text | 121 s |
 
-You can, and a good prompt gets you most of the teaching. What this adds is what a prompt can't: the board and your notes side by side, lines you can point at, drawings, and a page that changes while you talk.
+## Questions
 
-If your notes don't cover the doubt, Claude is told to say so. It can still be wrong: check it, like any explanation.
+<details><summary><b>Why not just ask Claude?</b></summary>
 
-**Similar tools.** There are others, and some do more: [learnly.sh](https://github.com/Taz33m/learnly.sh) and [teach](https://github.com/aidenwboudr/teach) are whole tutors for Claude Code, with lessons and review. This one is smaller: one doubt, your notes,
-one page, no extra keys or models to install.
+You can, and a good prompt gets you most of the explanation. What this adds is the board next to your notes, lines you can point at, drawings, and a page that changes while you talk.
+</details>
 
-## What research says, for and against
+<details><summary><b>Does it help you learn?</b></summary>
 
-Nobody has measured this tool. These studies are about its ideas, not its results:
+I don't know: I have not measured it, and there is one user so far, me. [What research says about its ideas](docs/research.md), for and against.
+</details>
 
-- **Hearing it instead of reading it does not teach more.** In a [2026 randomized experiment](https://arxiv.org/abs/2609.23958) (preprint, 86 students, another tutor), voice and text led to equivalent learning, and students came to
-  prefer voice. What helped was how the tutor taught.
-- **A figure in front while you listen** helps a little on average, [less once publication bias is corrected](https://doi.org/10.1007/s10936-011-9180-4).
-- **Short chunks with pauses** [help you remember and apply](https://doi.org/10.1007/s10648-018-9456-4), but take longer.
-- **Explaining it yourself** [helps in general](https://doi.org/10.1007/s10648-018-9434-x). In one review of worked examples in maths, though, [adding it reduced the benefit](https://doi.org/10.1007/s10648-023-09745-1).
-- **Getting the answers from an AI can hurt:** in [a school experiment](https://doi.org/10.1073/pnas.2422633122), students did worse once it was taken away, and much less so with a tutor designed to avoid that. That is why
-  the question at the end is yours to answer.
+<details><summary><b>Can it be wrong?</b></summary>
 
-## What it does not do
+Yes, like any explanation. It is told to recompute the sums and to say when your notes don't cover the doubt. Check it anyway.
+</details>
 
-- **It is early, and I have not measured whether you learn more or faster.** There is one user: me.
-- Nothing forces the voice to follow the script. The script allows 45 words per turn; in the first call I measured with these rules, half the turns were longer than 51.
-- The board writes exponents, not stacked fractions or matrices. For those, Claude draws an SVG. The notes show full formulas.
-- Notes: common Markdown, `$...$`, `$$...$$`, `\(...\)`, `\[...\]`, Obsidian callouts and images in the same folder or near it. No footnotes, no images from the web and no links between notes.
-- The log reads a transcript format that is not documented, so an update could break it.
+<details><summary><b>My notes are in PDF or on paper</b></summary>
 
-## Privacy
+Only Markdown works for now. Ask Claude to turn one chapter into Markdown, and check it.
+</details>
 
-Claude reads the notes you ask it to use, as with any file. Apart from that, the scripts send nothing anywhere and the page loads nothing from the internet. The log reads the transcripts that Claude Code keeps in `~/.claude/projects` and shows them in your session. Your notes and logs stay in
-your project: check them before you push it anywhere. Notes made by someone else are treated as untrusted: see [SECURITY.md](SECURITY.md).
+<details><summary><b>Where do my notes go?</b></summary>
 
-## Help
+Claude reads them, as with any file you ask it to use. The page and the scripts send nothing anywhere. Notes made by someone else are treated as untrusted: see [SECURITY.md](SECURITY.md).
+</details>
 
-Did it lose you? [Open an issue](https://github.com/RicardoeeE/voice-study-desk/issues) with the topic, the line and what the voice said.
+<details><summary><b>Does it work on a phone?</b></summary>
 
-Tests: `python -m unittest discover tests`. MIT license; formulas by [KaTeX](https://katex.org) (MIT). Not affiliated with Anthropic.
+No. The page opens only on the computer where Claude Code runs.
+</details>
+
+<details><summary><b>Is there anything like it?</b></summary>
+
+Yes, and some do more. [learnly.sh](https://github.com/Taz33m/learnly.sh) and [teach](https://github.com/aidenwboudr/teach) are whole tutors for Claude Code, with lessons and review. This one is small on purpose: one doubt, your notes, one page.
+</details>
+
+[Known limits](docs/limits.md) · [Changes](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
+
+---
+
+I study mechanical engineering, and this is the public version of what I use. The rules come from my own calls: "no sums out loud" is there because that is where I kept getting lost. If it loses you, [tell me on which line](https://github.com/RicardoeeE/voice-study-desk/issues).
+
+<sub>MIT license. Formulas by <a href="https://katex.org">KaTeX</a>. Not affiliated with Anthropic.</sub>

@@ -1,6 +1,6 @@
 """Put the generated voices in order and write the timeline that edit.html follows. Needs ffmpeg.
 
-  python docs/video/voices.py claude.mp3 learner.mp3
+  python tools/video/voices.py claude.mp3 learner.mp3
 
 Each voice can have several files, with commas. Their lines go with two seconds of silence between them; SCRIPT says which one goes where. Writes stills/track.wav and stills/timeline.js.
 """

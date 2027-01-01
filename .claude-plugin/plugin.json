@@ -1,6 +1,6 @@
 {
   "name": "voice-study-desk",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "A whiteboard for Claude Code: it explains your doubt step by step next to your own notes, then asks you.",
   "author": {
     "name": "RicardoeeE"
@@ -15,5 +15,6 @@
     "education",
     "markdown",
     "katex"
-  ]
+  ],
+  "homepage": "https://github.com/RicardoeeE/voice-study-desk"
 }
