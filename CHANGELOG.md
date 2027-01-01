@@ -1,5 +1,17 @@
 # Changes
 
+## 0.8.0
+From what went wrong in the first three calls with these rules:
+- If you say you have a doubt but not which one, it asks and waits.
+- It leaves the exercise you are working on where it is, and opens the new thing on another page.
+- It starts each turn with what is on the board, because the voice can be one message behind.
+- If you tried an exercise, it prepares a drawing of your mistake next to the right step.
+- If the voice called something right or wrong by mistake, the next message says which one holds.
+
+Also:
+- The README names more projects like this one.
+- Two studies in [docs/research.md](docs/research.md) are described better.
+
 ## 0.7.1
 - A file that is not in UTF-8 is named in the message, which says what to do.
 - The warning about too many rows says that a long line takes two or more.

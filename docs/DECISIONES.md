@@ -105,3 +105,11 @@ This log is append-only: a decision that changes gets a new entry that points at
 **Why**: One person works on it and it holds no user data.
 
 **Cost**: There is no separate specification to check changes against, only the docs and the tests.
+
+## ADR-014 · 2027-01-02 · Rules for doubts and exercises, from the first real calls
+
+**Decision**: `SKILL.md` asks which doubt before preparing anything, leaves an unfinished exercise on its page, starts each turn with what is on the board, prepares a drawing of the learner's mistake and corrects the voice when it judged wrongly. Since 0.8.0.
+
+**Why**: The first three calls with a private version of these rules were about a doubt or an exercise, not a lesson, and none used the script. In them a lesson was prepared for the wrong doubt, an exercise disappeared from the board, and the voice named a colour that was no longer there.
+
+**Cost**: Longer instructions, and a second page when there is an exercise in progress. Three calls by one person are a hint, not evidence, and the new rules have not been tried in a call yet.

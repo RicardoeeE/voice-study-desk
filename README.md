@@ -58,7 +58,7 @@ Every example is made up, and you can [open them without Claude](examples/README
 - **The board** has numbered lines, with a drawing above when the thing has a shape.
 - **Your notes** open at the right section: formulas, tables and images included.
 - **The last line is for you.** Claude is told to wait for your answer. If you ask for the solution, it shows it: an instruction, not a lock.
-- **In a call,** the voice speaks in short chunks and doesn't do sums out loud. They go on the board.
+- **In a call,** the voice is told to speak in short chunks and to leave the sums to the board. It [doesn't always](docs/limits.md).
 
 It is a [set of instructions](skills/voice-study-desk/SKILL.md) for Claude and a local page. Nothing else to install.
 
@@ -107,7 +107,14 @@ No. The page opens only on the computer where Claude Code runs.
 
 <details><summary><b>Is there anything like it?</b></summary>
 
-Yes, and some do more. [learnly.sh](https://github.com/Taz33m/learnly.sh) and [teach](https://github.com/aidenwboudr/teach) are whole tutors for Claude Code, with lessons and review. This one is small on purpose: one doubt, your notes, one page.
+Yes, and most do more. From their own pages, without having tried them:
+
+- [chalkroom](https://github.com/kotebibo/chalkroom), [teach](https://github.com/aidenwboudr/teach) and [learnly.sh](https://github.com/Taz33m/learnly.sh): whole tutors for Claude Code, with a board, a voice and your own material.
+- [openstudy](https://github.com/delsqrdpsi/openstudy): a tutor you run yourself, with a board and a voice you can interrupt.
+- [claude-whiteboard](https://github.com/heavix67/claude-whiteboard): Claude draws beside the chat, next to the page of your PDF.
+- [socratic-tutor](https://github.com/jlu1023/socratic-tutor): a tutor for your own notes. Its page is also called Study Desk; the two projects are not related.
+
+This one is small on purpose: one doubt, your notes, one page. What I have not found elsewhere is saying *line 3* in a call and having that line explained and marked, with your notes beside it.
 </details>
 
 [Known limits](docs/limits.md) · [Decisions](docs/DECISIONES.md) · [Changes](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)

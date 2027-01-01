@@ -35,6 +35,14 @@ list, prices, measurements. What changes:
 - the last line is the decision that is theirs to make, not a quiz. For health, money or law, show the facts and say who to ask.
 
 ## 1. Before the call
+**If they say they have a doubt but not which one,** ask in one line and wait. Until they answer, prepare nothing and leave the board as it is.
+
+**Never take away something they are still working on,** such as an exercise. Every `--sheet` replaces the board, so put the new thing in another folder (`voice-study/desk-2`), give them its link and leave
+the first page alone.
+
+**If the doubt is about an exercise they tried,** solve it yourself first, then see what they got right and where it went wrong. Prepare a drawing or sheet per step and one of their mistake next to the right step:
+it may well be the first thing they ask about. On screen, never show a result you are about to ask for.
+
 **If they come with a doubt instead of a section,** search the notes of the project for it first. Open them at that section (step 5), put only the step that is missing on the board, even if it is under 7 lines, and say
 where in the notes it is. If the notes do not cover it, say so.
 
@@ -70,7 +78,7 @@ where in the notes it is. If the notes do not cover it, say so.
   Format, with a blank line between chunks: `> **Line 3.** Line three. I divide everything by…`. The bold title is not read aloud.
 - Written the way it is said: "y squared", "one over x", "the vector two, one". No symbols.
 - Above the chunks, without `>`, the rules for the voice: one chunk per turn, then stop; only this example; answer a question and come back to
-  the same line; **never do a calculation only in words, ask the session to put it on the board**; if they ask for the solution or the rest, or get lost on a line, hand that over too.
+  the same line; say what is on the board (its first line or its drawing) before explaining it, never only a colour; if they see something else, believe them; if they ask about something that is not on the board, hand it over; **never do a calculation only in words, ask the session to put it on the board**; if they ask for the solution or the rest, or get lost on a line, hand that over too.
 - **It ends at the question.** That chunk starts with "Press Board, at the top", because the notes may hold the answer.
   The last rule: don't say whether the answer is right; say "let me check" and pass the exact words to the session.
 - Write the second part in another file and do not send it yet. It starts with "Press Both". The first part never contains the answer.
@@ -79,6 +87,8 @@ where in the notes it is. If the notes do not cover it, say so.
 ## 3. During the call
 - **Do nothing else.** No other tasks and no subagents: the voice would announce them in the middle of the lesson.
 - **Don't move anything** while they read or work something out.
+- **The voice can be one message behind the board.** Change the board first, then write, and start every message with what is on it: "The p-V diagram: ...". "The area under the curve", not "the yellow part".
+- **If the voice said something was right and it is not, or the other way round,** say so in your next message, and which one holds. Signs are where it happens most easily.
 - **The question:** ask it, "in your own words", then wait. You judge the answer, not the voice:
   - **Good:** `desk.py <desk> --sheet lines_2.txt --view both`, with `--drawing` if there was one, and send the second part of the script.
   - **Not yet:** the smallest hint that helps: which line to go back to. After a second miss, explain that line and log "with a hint".
@@ -90,8 +100,9 @@ where in the notes it is. If the notes do not cover it, say so.
 | "Where does that come from?" | Point to the line, or to the section of the notes: `--go 2.1`. If there isn't one, a line is missing: add it |
 | "Show me the general case" | The general formula alone on the board, then where it comes from |
 | "Just give me the solution", "show me the rest" | On the board, step by step, right away. Don't answer with another question. If they are studying, then offer, once, to redo that step without looking. Log it as "shown" |
+| "I see something else" | Believe them. Put back what you are explaining and say what it is |
 | "I can't see it" | Give the link to the desk again. If it still fails, put the sheet in the chat |
-| A drawing is not ready | "I'm drawing it". Say it is there only once it is |
+| A drawing is not ready | "I'm drawing it", and don't explain it meanwhile. Say it is there only once it is |
 | "Slower" | One sentence per chunk |
 | They want to do an exercise instead, in the middle of a call | Drop the script. The statement goes on the board, then one step at a time, each written down before it is discussed |
 

@@ -57,7 +57,9 @@ Desde ahí la página cambia sola. Para hacerlo **hablando**, pide una llamada s
 - Puede equivocarse, como cualquier explicación.
 - La última pregunta es para ti. Si pides la solución, te la enseña: es una instrucción, no un candado.
 - Claude lee tus apuntes, como cualquier fichero. La página y los programas no envían nada.
+- En una llamada, a la voz se le pide que hable corto y deje las cuentas a la pizarra. [No siempre lo cumple](docs/limits.md).
 - Solo Markdown, y solo en el ordenador.
+- [Hay otros parecidos](README.md#questions), y casi todos hacen más. Este es pequeño a propósito: una duda, tus apuntes, una página.
 
 [Más preguntas](README.md#questions), [límites](docs/limits.md) y [seguridad](SECURITY.md), en inglés.
 
