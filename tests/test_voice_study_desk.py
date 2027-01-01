@@ -168,6 +168,17 @@ class Desk(unittest.TestCase):
             self.assertIsNone(why_not(svg % good), good)
         self.assertIsNone(why_not(sheet.sheet(["a $x^{2}$"] * 7)[0]))
 
+    def test_styles_of_a_drawing_stay_in_it(self):
+        css = "/* a */ text, .a:is(.b, .c) &gt; circle{fill:red} *{opacity:0} [x='}text{fill:red}']{fill:red} text{fill:blue"
+        drawing = f'<svg xmlns="http://www.w3.org/2000/svg" class="a" viewBox="0 0 9 9"><style>{css}</style></svg>'
+        root = sheet.ET.fromstring(sheet.with_drawing(sheet.sheet(["one"])[0], sheet.safe_svg(drawing)[0]))
+        style = root.find(f".//{sheet.SVG}style").text
+        inside = ":where(.drawing, .drawing *)"
+        self.assertIn(f"text{inside}, .a:is(.b, .c) > circle{inside} {{fill:red}}", style)
+        for rule in style.splitlines():
+            self.assertTrue(rule.split(" {")[0].endswith(inside), rule)
+        self.assertEqual([e.get("class") for e in root if e.tag.endswith("svg")], ["a drawing", None])
+
     def test_drawings_are_rebuilt(self):
         ns = 'xmlns="http://www.w3.org/2000/svg"'
         svg, reason = sheet.safe_svg(f'<?xml version="1.0" encoding="GBK"?><svg {ns}><title><![CDATA[\u4e2d]]><!--]]><script>a</script>--></title></svg>')

@@ -190,9 +190,22 @@ def size(root):
     return (w, h) if w and h else (WIDTH, WIDTH * .6)
 
 
+def only_inside(css):
+    """Rewrite the styles of a drawing so that they reach the drawing and not the lines below. bad_css() has already refused every @rule."""
+    rules = []
+    for names, values in re.findall(r"([^{}]*)\{([^{}]*)\}", re.sub(r"/\*.*?\*/", " ", css, flags=re.S)):
+        names = [n.strip() for n in re.split(r",(?![^(]*\))", names)]
+        if all(names) and not re.search(r"[\"']", "".join(names)):
+            rules.append(", ".join(f"{n}:where(.drawing, .drawing *)" for n in names) + " {" + values + "}")
+    return "\n".join(rules)
+
+
 def with_drawing(lines_svg, drawing_svg, most=400):
     """Put a drawing above the numbered lines, both already checked."""
     top, low = ET.fromstring(drawing_svg), ET.fromstring(lines_svg)
+    top.set("class", (top.get("class", "") + " drawing").strip())
+    for e in top.iter(SVG + "style"):
+        e.text = only_inside(e.text or "")
     w, h = size(top)
     k = min((WIDTH - 40) / w, most / h)
     if not top.get("viewBox"):

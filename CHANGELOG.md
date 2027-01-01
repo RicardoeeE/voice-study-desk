@@ -4,6 +4,7 @@
 - "Show me the demo" checks Python, says if it is missing and prepares an example. No notes needed.
 - "Line 3" also marks that part of the drawing, and the lines keep their numbers.
 - If you have met the idea, it offers a try at the key step, with your notes hidden. You can say no.
+- Fixed: the styles of a drawing could recolour and move the numbered lines below it.
 - The install steps include `/reload-plugins`.
 
 ## 0.6.1
