@@ -18,18 +18,23 @@ Si te pierdes, dices «línea 3» y te explica la línea 3.
 
 ## Empezar en tres pasos
 
-Hace falta [Claude Code](https://claude.com/download) en un ordenador, Python 3.9 o posterior y tus apuntes en Markdown (`.md`).
+Hace falta [Claude Code](https://claude.com/download) en un ordenador y [Python](https://www.python.org/downloads/) 3.9 o posterior. Tus apuntes, en Markdown (`.md`), pueden esperar a que hayas visto la demo.
 
-**1. Abre** en Claude Code la carpeta de tus apuntes.
+**1. Abre** en Claude Code la carpeta de tus apuntes. Para la demo vale cualquier carpeta.
 
 **2. Pega** estas líneas, una cada vez:
 
 ```
 /plugin marketplace add RicardoeeE/voice-study-desk
 /plugin install voice-study-desk@voice-study-desk
+/reload-plugins
 ```
 
-**3. Pregunta** tal cual, y abre el enlace que te da:
+Si ahí no funciona `/plugin`, usa una terminal: las dos primeras líneas, con `claude plugin` en vez de `/plugin`. Después abre una sesión nueva.
+
+**3. Di** *enséñame la demo*. Claude comprueba Python, te dice si falta y prepara un ejemplo en inglés, con apuntes inventados. Si te pide permiso para ejecutar Python o `desk.py`, dáselo. Después abre el enlace o pégalo en el navegador.
+
+Luego pregunta sobre tus apuntes, tal como te salga:
 
 > No entiendo por qué el trabajo a temperatura constante lleva un logaritmo. Ponlo en la pizarra.
 

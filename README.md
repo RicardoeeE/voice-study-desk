@@ -22,18 +22,23 @@ When you get lost you say *line 3*, and it explains line 3.
 
 ## Start in three steps
 
-You need [Claude Code](https://claude.com/download) on a computer, Python 3.9 or later, and your notes in Markdown (`.md`).
+You need [Claude Code](https://claude.com/download) on a computer and [Python](https://www.python.org/downloads/) 3.9 or later. Your own notes, in Markdown (`.md`), can wait until you have seen the demo.
 
-**1. Open** the folder with your notes in Claude Code.
+**1. Open** the folder with your notes in Claude Code. For the demo, any folder will do.
 
 **2. Paste** these lines, one at a time:
 
 ```
 /plugin marketplace add RicardoeeE/voice-study-desk
 /plugin install voice-study-desk@voice-study-desk
+/reload-plugins
 ```
 
-**3. Ask,** as you would say it, and open the link Claude gives you:
+If `/plugin` does not work there, use a terminal: the first two lines with `claude plugin` instead of `/plugin`. Then open a new session.
+
+**3. Say** *show me the demo*. Claude checks Python, tells you if it is missing and prepares an example with made-up notes. If it asks to run Python or `desk.py`, allow it. Then open the link, or paste it into your browser.
+
+After that, ask about your notes, as you would say it:
 
 > I don't get why the work at constant temperature has a logarithm. Put it on the board.
 

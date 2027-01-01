@@ -1,5 +1,11 @@
 # Changes
 
+## 0.7.0
+- "Show me the demo" checks Python, says if it is missing and prepares an example. No notes needed.
+- "Line 3" also marks that part of the drawing, and the lines keep their numbers.
+- If you have met the idea, it offers a try at the key step, with your notes hidden. You can say no.
+- The install steps include `/reload-plugins`.
+
 ## 0.6.1
 - Repository in order: one folder per example, and a shorter README.
 

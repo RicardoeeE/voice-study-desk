@@ -1,6 +1,6 @@
 {
   "name": "voice-study-desk",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "description": "A whiteboard for Claude Code: it explains your doubt step by step next to your own notes, then asks you.",
   "author": {
     "name": "RicardoeeE"

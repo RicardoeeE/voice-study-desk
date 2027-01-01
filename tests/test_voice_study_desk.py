@@ -8,6 +8,7 @@ import io
 import json
 import os
 import re
+import shlex
 import sys
 import tempfile
 import threading
@@ -33,6 +34,20 @@ def run(f, *args):
     with contextlib.redirect_stdout(out):
         code = f(list(args))
     return code, out.getvalue()
+
+
+class Demo(unittest.TestCase):
+    def test_the_demo_command_in_the_skill_works(self):
+        skill = ROOT / "skills" / "voice-study-desk"
+        text = (skill / "SKILL.md").read_text(encoding="utf-8")
+        example = skill / re.search(r"`<example>` = `<skill>/([^`]+)`", text)[1]
+        command = re.search(r"`python '<skill>/desk\.py' (voice-study/demo [^`]+)`", text)[1]
+        with tempfile.TemporaryDirectory() as tmp:
+            args = [a.replace("<example>", str(example)) for a in shlex.split(command)]
+            args[0] = str(Path(tmp) / args[0])
+            code, out = run(desk.main, *args)
+            self.assertEqual(code, 0, out)
+            self.assertTrue((Path(args[0]) / "sheet.svg").is_file())
 
 
 class Sheet(unittest.TestCase):

@@ -14,9 +14,9 @@ To open one without Claude, from its folder:
 python ../../skills/voice-study-desk/desk.py desk --sheet sheet.txt --drawing drawing.svg --notes notes.md
 ```
 
-Then open the link it prints. If `python` is not found, use `python3`.
+Then open the link it prints. On Mac and Linux it is usually `python3`; on Windows, `python` or `py`. `differential-equations` has no drawing: leave out `--drawing drawing.svg`.
 
-- [thermodynamics](thermodynamics): work at constant temperature. Run it again with `--sheet sheet_line_3.txt` to see how a line is explained.
+- [thermodynamics](thermodynamics): work at constant temperature. `sheet_line_3.txt` is the slower board of the video. With the skill, your lines stay and their part of the drawing is marked.
 - [circuits](circuits): two resistors in series.
 - [linear-algebra](linear-algebra): what an eigenvector is.
 - [differential-equations](differential-equations): a Bernoulli equation, without a drawing. It also has the script for a voice call, in two parts.
