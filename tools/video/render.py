@@ -33,7 +33,7 @@ def stills():
             page.wait_for_timeout(wait)
             page.screenshot(path=str(STILLS / f"{name}.png"))
         thermo, part = example / "thermodynamics", Path(d) / "part.txt"
-        desk("--notes", thermo / "notes.md", "--go", "2.1", "--view", "both")
+        desk("--sheet", thermo / "drawing.svg", "--notes", thermo / "notes.md", "--go", "2.1", "--view", "both")
         page.goto((Path(d) / "desk.html").as_uri())
         shot("thermo0", 4200)
         lines = (thermo / "sheet.txt").read_text(encoding="utf-8").splitlines()
