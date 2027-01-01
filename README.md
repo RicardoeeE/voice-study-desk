@@ -8,7 +8,7 @@
 
 <img src="docs/desk.gif" alt="A question about work in thermodynamics. The board fills with a p-V diagram and numbered steps, next to the notes. The learner gets lost on line 3, and the board explains that line. Then a circuit, eigenvectors and a differential equation" width="860">
 
-<sub>The real page, with the made-up examples in this repo. The captions show what a call would say; it is not a recorded call. <a href="docs/desk.mp4">Watch as MP4</a>.</sub>
+<sub>The real page, with the made-up examples in this repo. <a href="docs/desk.mp4"><b>Watch it with sound</b></a>. Both voices are AI-generated and follow a script: it is not a recorded call.</sub>
 
 A chat answers a doubt with a wall of text. [A voice call](https://claude.com/changelog/voice-conversations-in-claude-code) reads you formulas you can't see. With this skill you ask, in theory or in a problem, and Claude looks in
 the notes of your project, puts the steps on a board and opens your notes beside them. When you get lost you say "line 3", and it explains line 3.

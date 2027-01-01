@@ -1,5 +1,6 @@
 """Make docs/desk.mp4, desk.gif and desk.png. Not needed to use the skill. Needs Playwright with Chrome, and ffmpeg.
 
+  python docs/video/voices.py claude.mp3 learner.mp3   first, the voices and the timeline
   python docs/video/render.py stills       photograph the real page while desk.py changes it
   python docs/video/render.py 8 18 26      only those seconds, to look at them
   python docs/video/render.py video        every frame, then the MP4 and the GIF
@@ -47,11 +48,20 @@ def stills():
             shot(f"slow{n}")
         desk("--sheet", thermo / "sheet.txt", "--drawing", thermo / "drawing.svg", "--view", "board")
         shot("question")
-        for name, folder, go in (("circuit", "circuits", "3.1"), ("algebra", "linear-algebra", "4.1")):
-            desk("--sheet", example / folder / "sheet.txt", "--drawing", example / folder / "drawing.svg", "--notes", example / folder / "notes.md", "--go", go, "--view", "both")
-            shot(name, 5200)
-        desk("--sheet", example / "sheet_1.txt", "--notes", example / "notes.md", "--go", "1.2", "--view", "both")
-        shot("bernoulli", 5200)
+        for name, folder, go in (("circuit", "circuits", "3.1"), ("algebra", "linear-algebra", "4.1"), ("bernoulli", "", "1.2")):
+            source = example / folder
+            drawing = ["--drawing", source / "drawing.svg"] if folder else []
+            lines = (source / ("sheet.txt" if folder else "sheet_1.txt")).read_text(encoding="utf-8").splitlines()
+            part.write_text(lines[0], encoding="utf-8")
+            desk("--sheet", part, *drawing, "--notes", source / "notes.md", "--go", go, "--view", "both")
+            shot(f"{name}1", 5200)
+            if folder:  # only the drawing, while the question is asked
+                desk("--sheet", source / "drawing.svg")
+                shot(f"{name}0")
+            for n in range(2, len(lines)):
+                part.write_text("\n".join(lines[:n]), encoding="utf-8")
+                desk("--sheet", part, *drawing)
+                shot(f"{name}{n}")
         browser.close()
 
 
@@ -79,8 +89,8 @@ def video():
     with ThreadPoolExecutor(WORKERS) as pool:
         list(pool.map(shoot, [frames[k::WORKERS] for k in range(WORKERS)]))
     source = ["-framerate", FPS, "-i", FRAMES / "%05d.jpg"]
-    ffmpeg(*source, "-vf", "scale=in_range=full:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-movflags", "+faststart", HERE.parent / "desk.mp4")
-    ffmpeg("-t", "43.6", *source, "-vf", "fps=5,scale=960:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=80[p];[b][p]paletteuse=dither=none:diff_mode=rectangle",
+    ffmpeg(*source, "-i", STILLS / "track.wav", "-vf", "scale=in_range=full:out_range=tv,format=yuv420p", "-c:a", "aac", "-b:a", "160k", "-shortest", "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-movflags", "+faststart", HERE.parent / "desk.mp4")
+    ffmpeg("-t", "60.5", *source, "-vf", "fps=4,scale=900:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=80[p];[b][p]paletteuse=dither=none:diff_mode=rectangle",
            HERE.parent / "desk.gif")
     ffmpeg("-i", STILLS / "thermo6.png", "-vf", "scale=1440:-1", HERE.parent / "desk.png")
 

@@ -6,7 +6,7 @@
 
 <img src="docs/desk.gif" alt="La mesa de estudio: a la izquierda, una hoja numerada; a la derecha, los apuntes del mismo apartado" width="860">
 
-<sub>La página real, con el ejemplo inventado de este repositorio. Los subtítulos dicen lo que se oiría; no es una llamada grabada.</sub>
+<sub>La página real, con el ejemplo inventado de este repositorio. <a href="docs/desk.mp4"><b>Verlo con sonido</b></a> (en inglés). Las dos voces son generadas por IA y siguen un guion: no es una llamada grabada.</sub>
 
 Un chat contesta una duda con un muro de texto. Una [llamada de voz](https://claude.com/changelog/voice-conversations-in-claude-code) te lee fórmulas que no ves. Con esta skill preguntas, sobre teoría o sobre un problema, y Claude mira los
 apuntes de tu proyecto, pone los pasos en una pizarra y abre tus apuntes al lado. Si te pierdes, dices «línea 3» y te explica la línea 3.
