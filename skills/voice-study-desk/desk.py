@@ -39,7 +39,8 @@ deadline = float("inf")
 PLACE = re.compile(r'\x00\d*\x00?')
 RULE = re.compile(r'\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*')
 ITEM = re.compile(r'(\s*)(\d{1,4}[.)]|[-*+])\s+(.*)')
-TAG = re.compile(r'</?(?:details|summary|a|b|i|br|sub|sup|img)(?:\s[^<>]*)?/?>', re.I)
+TAG = re.compile(r'''</?(?:(?:details|summary|br|sub|sup|img)(?:\s[^<>]*)?|(?:a|b|i)(?:\s+[\w:-]+\s*=\s*(?:"[^"<>]*"|'[^'<>]*'))*\s*)/?>''', re.I)
+FORMULA = re.compile(r'(?<![\\$])\$(?=\S)([^$\n]+?)(?<=\S)\$(?![\d$])')
 BLOCK = re.compile(r'\s*(\$\$|\\\[|```|>|#{1,6} |</?details|<summary|<a id)')
 
 
@@ -51,7 +52,7 @@ def signed(name):
 
 
 def url(u, base, image=False):
-    u = PLACE.sub('', u).strip()
+    u = re.sub(r'''\s+(?:"[^"]*"|'[^']*')$''', '', PLACE.sub('', u).strip())  # [text](address "title")
     if not image: return html.escape(u) if re.match(r'https?://|#', u, re.I) else '#'
     if sheets.PICTURE.fullmatch(u): return html.escape(u)
     for name in (u, unquote(u)):
@@ -91,8 +92,9 @@ def inline(s, base):
 
     s = re.sub(r'(`+)(.+?)\1', lambda m: keep(f'<code>{html.escape(m[2].strip())}</code>'), s)
     s = re.sub(r'\\\(((?:[^\\]|\\(?![()]))+?)\\\)', lambda m: keep(f'<span class="m">{html.escape(m[1])}</span>'), s)
+    s = re.sub(r'(?<!\\)\\\[((?:[^\\]|\\(?!\]))+?)\\\]', lambda m: keep(f'<span class="m">{html.escape(m[1])}</span>'), s)
     s = re.sub(r'\$\$(.+?)\$\$', lambda m: keep(f'<span class="m">{html.escape(m[1])}</span>'), s)
-    s = re.sub(r'(?<![\\$])\$(?=\S)([^$\n]+?)(?<=\S)\$(?![\d$])', lambda m: keep(f'<span class="m">{html.escape(m[1])}</span>'), s)
+    s = FORMULA.sub(lambda m: keep(f'<span class="m">{html.escape(m[1])}</span>'), s)
     s = re.sub(r'\]\(<([^<>]*)>\)', lambda m: '](' + m[1].replace(' ', '%20').replace('(', '%28').replace(')', '%29') + ')', s)
     s = TAG.sub(tag, s)
     s = html.escape(s)
@@ -114,7 +116,9 @@ def cells(l):
     l = l.strip()
     if l.startswith('|'): l = l[1:]
     r, c, code, i = [], '', False, 0
+    formulas = {m.start(): m.end() for m in FORMULA.finditer(l)}
     while i < len(l):
+        if i in formulas and not code: c += l[i:formulas[i]].replace('\\|', '|'); i = formulas[i]; continue
         if l[i] == '\\' and l[i + 1:i + 2] == '|': c += '|'; i += 2; continue
         if l[i] == '`': code = not code
         if l[i] == '|' and not code: r.append(c); c = ''
@@ -127,8 +131,22 @@ def cells(l):
 def indent(l): return len(l) - len(l.lstrip())
 
 
+def own_line(L):
+    """Give a $$ that opens at the end of a line of text, or of a list, a line of its own."""
+    o, code = [], False
+    for l in L:
+        s = l.strip()
+        if s.startswith('```'): code = not code
+        if not code and s.endswith('$$') and not s.startswith(('$$', '>')) and '|' not in s and s.count('$$') % 2:
+            m = ITEM.match(l)
+            o += [l.rstrip()[:-2], ' ' * (len(m[1]) + len(m[2]) + 1 if m else indent(l)) + '$$']
+        else: o.append(l)
+    return o
+
+
 def convert(L, base, depth=0):
     if depth > 20: return '<p>' + html.escape(' '.join(L)) + '</p>'
+    L = own_line(L)
     o, i = [], 0
     is_table = lambda k: '|' in L[k] and len(L[k]) < 5000 and k + 1 < len(L) and '|' in L[k + 1] and len(L[k + 1]) < 5000 and RULE.fullmatch(L[k + 1])
     lin = lambda s: inline(s, base)
@@ -140,24 +158,19 @@ def convert(L, base, depth=0):
             b = []; i += 1
             while i < len(L) and not L[i].strip().startswith('```'): b.append(L[i]); i += 1
             i += 1; o.append('<pre>' + html.escape('\n'.join(b)) + '</pre>'); continue
-        if s.startswith('\\['):
-            b = [s[2:]]; i += 1
-            while '\\]' not in b[-1] and i < len(L): b.append(L[i].strip()); i += 1
-            o.append('<div class="f">' + html.escape('\n'.join(b).split('\\]')[0]) + '</div>'); continue
-        if s.startswith('$$') and not re.match(r'\$\$.+?\$\$.', s):
-            i += 1
-            if s.endswith('$$') and len(s) > 4: b = [s[2:-2]]
-            else:
-                b = [s[2:]]
-                while i < len(L):
-                    x = L[i].strip(); i += 1
-                    if x.endswith('$$'): b.append(x[:-2]); break
-                    b.append(x)
-            o.append('<div class="f">' + html.escape('\n'.join(b)) + '</div>'); continue
+        mark = '\\]' if s.startswith('\\[') else '$$' if s.startswith('$$') and not re.match(r'\$\$.+?\$\$.', s) else ''
+        end = next((k for k in range(i, len(L)) if mark in (s[2:] if k == i else L[k])), None) if mark else None
+        if end is not None:  # one that never closes is shown as text, and so does not take the rest of the notes with it
+            b = [s[2:]] + [x.strip() for x in L[i + 1:end + 1]]
+            b[-1], rest = b[-1].split(mark, 1)
+            o.append('<div class="f">' + html.escape('\n'.join(b)) + '</div>')
+            i = end + 1
+            if rest.strip(): i -= 1; L[i] = rest.strip()  # what comes after the formula is read as one more line
+            continue
         if s.startswith('>'):
             b = []
             while i < len(L) and L[i].lstrip().startswith('>'): b.append(re.sub(r'^\s*> ?', '', L[i])); i += 1
-            b[0] = re.sub(r'^\[!(\w+)\][+-]?\s*(.*)', lambda m: f'**{m[2] or m[1].capitalize()}**', b[0])
+            b[0] = re.sub(r'^\[!(\w+)\][+-]?\s*(.*)', lambda m: '**' + (m[2].replace('**', '') or m[1].capitalize()) + '**', b[0])
             o.append('<blockquote>' + convert(b, base, depth + 1) + '</blockquote>'); continue
         if is_table(i):
             r = '<tr>' + ''.join(f'<th>{lin(x)}</th>' for x in cells(l)) + '</tr>'; i += 2
@@ -313,7 +326,14 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         file = self.allowed()
         if file is None:
             return self.send_error(404)
-        data = file.read_bytes()
+        for wait in (.02, .05, .1, 0):  # on Windows it fails while desk.py is replacing it
+            try:
+                data = file.read_bytes()
+                break
+            except PermissionError:
+                if not wait:
+                    return self.send_error(503)
+                time.sleep(wait)
         self.send_response(200)
         self.send_header("Content-Type", self.TYPES.get(file.suffix, "application/octet-stream"))
         self.send_header("Content-Length", str(len(data)))
@@ -414,6 +434,9 @@ def main(argv=None):
     if a.serve is not None:
         try:
             serve(a.dir.resolve(), a.serve)
+        except OverflowError:
+            print("The port goes from 0 to 65535. Try --serve without a number.")
+            return 1
         except OSError:
             print(f"Port {a.serve} is busy: another desk may be using it. Try --serve {a.serve + 1}.")
             return 1

@@ -4,6 +4,8 @@
 - "Show me the demo" checks Python, says if it is missing and prepares an example. No notes needed.
 - "Line 3" also marks that part of the drawing, and the lines keep their numbers.
 - If you have met the idea, it offers a try at the key step, with your notes hidden. You can say no.
+- Fixed, in the notes: a formula closed with `$$.` or opened at the end of a line no longer swallows the rest; `a<b` is no longer read as a tag; `|x|` inside a formula no longer breaks a table; `\[...\]` works in the middle of a line.
+- Fixed, on the board: it warns about `V_1` and `\,` in a formula, and long lines with `%` or arrows are no longer cut.
 - Fixed: the styles of a drawing could recolour and move the numbered lines below it.
 - The install steps include `/reload-plugins`.
 

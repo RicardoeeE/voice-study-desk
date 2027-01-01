@@ -71,7 +71,7 @@ class Sheet(unittest.TestCase):
         self.assertNotIn("line 1:", text)
 
     def test_literal_maths_is_reported(self):
-        for bad in ("$x_{n}$", "y^{2}", "$e^{x^{2}}$"):
+        for bad in ("$x_{n}$", "y^{2}", "$e^{x^{2}}$", "$V_1$", r"$p\,V$"):
             self.assertIn("literally", " ".join(sheet.sheet([bad] * 7)[1]), bad)
 
     def test_long_lines_wrap_and_control_characters_go(self):
@@ -137,7 +137,7 @@ class Desk(unittest.TestCase):
             for path, headers, status in (
                     ("/k3y/desk.html", {}, 200), ("/k3y/now.js?1", {}, 200), ("/k3y/sheet.svg", {}, 200), ("/k3y/katex/katex.min.js", {}, 200),
                     ("/desk.html", {}, 404), ("/wrong/desk.html", {}, 404), ("//desk.html", {}, 404), ("/k3y/", {}, 404), ("/k3y/private.md", {}, 404), ("/k3y/media/", {}, 404),
-                    ("/k3y/../k3y/desk.html", {}, 404), ("/k3y/media/..%2fdesk.html", {}, 404), ("/k3y/desk.html", {"Host": "evil.example"}, 404), ("/k3y/now.js", cross, 404)):
+                    ("/k3y/../k3y/desk.html", {}, 404), ("/k3y/media/..%2fdesk.html", {}, 404), ("/k3y/desk.html", {"Host": "evil.example"}, 404), ("/k3y/desk.html", {"Host": "localhost.evil.example"}, 404), ("/k3y/now.js", cross, 404)):
                 con = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=5)
                 con.request("GET", path, headers={"Host": "localhost", **headers})
                 answer = con.getresponse()
@@ -146,6 +146,30 @@ class Desk(unittest.TestCase):
                 self.assertIsNone(answer.getheader("Access-Control-Allow-Origin"))
                 con.close()
             server.shutdown()
+
+    def test_serve_uses_a_new_address_each_time(self):
+        keys = []
+        with mock.patch.object(desk, "Server", side_effect=lambda address, handler: keys.append((address[0], handler.func.key)) or self.skip_serving()):
+            for _ in range(2):
+                with self.assertRaises(KeyError):
+                    desk.serve(self.dir, 0)
+        self.assertEqual({a for a, _ in keys}, {"127.0.0.1"})
+        self.assertEqual(len({k for _, k in keys}), 2)
+        self.assertTrue(all(len(k) > 20 for _, k in keys))
+
+    def skip_serving(self):
+        raise KeyError
+
+    def test_views_and_limits(self):
+        for view, shown in (("board", "only-board"), ("both", ""), ("notes", "only-notes")):
+            self.run_desk("--view", view)
+            self.assertEqual(json.loads((self.dir / "now.js").read_text(encoding="utf-8")[5:-1])["view"][1], shown)
+        (self.dir.parent / "big.md").write_text("x" * (desk.MAX_NOTES + 1), encoding="utf-8")
+        with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+            run(desk.main, str(self.dir), "--notes", str(self.dir.parent / "big.md"))
+        for n in (0, 100):
+            (self.dir.parent / "lines.txt").write_text("a\n" * n, encoding="utf-8")
+            self.assertIsNone(sheet.load(self.dir.parent / "lines.txt")[0])
 
     def test_every_script_needs_the_key(self):
         self.run_desk("--notes", self.example / "notes.md")
@@ -279,6 +303,25 @@ class Desk(unittest.TestCase):
         for go, code in (("3", 0), ("2.1", 0), ("second law", 0), ("2.10", 1), ("12.1", 1), ("third", 1)):
             self.assertEqual(self.run_desk("--notes", notes, "--go", go)[0], code, go)
         self.assertNotIn("tag: x", (self.dir / "desk.html").read_text(encoding="utf-8"))
+
+    def test_real_notes_lose_nothing(self):
+        show = lambda text: desk.render(text, self.dir, self.dir)
+        f = lambda x: f'<div class="f">{x}</div>'
+        for text, wanted in (
+                ("If a<b and c>d then", "<p>If a&lt;b and c&gt;d then</p>"),
+                ("<b>x</b> <i>y</i>", "<p><b>x</b> <i>y</i></p>"),
+                ("$$\nx\n$$.\n\n## Next", f("\nx\n") + "\n<p>.</p>\n<h2>Next</h2>"),
+                ("So $$\nx\n$$\n## Next", "<p>So</p>\n" + f("\nx\n") + "\n<h2>Next</h2>"),
+                ("- $$\n  x\n  $$\n- y", "<ul><li>" + f("\nx\n") + "</li><li>y</li></ul>"),
+                ("$$\nopen\n\n## Next", "<p>$$ open</p>\n<h2>Next</h2>"),
+                ("\\[x\\] and \\[y\\]", f("x") + '\n<p>and <span class="m">y</span></p>'),
+                ("\\[x\\]\n\ny", f("x") + "\n<p>y</p>"),
+                ("> [!note] A **b**", "<blockquote><p><b>A b</b></p></blockquote>"),
+                ('[a](https://e.com "T")', '<p><a href="https://e.com">a</a></p>'),
+                ("```\na $$\n```", "<pre>a $$</pre>")):
+            self.assertEqual(show(text), wanted, text)
+        table = show("| a | b |\n|---|---|\n| $|x|$ | $5 |\n| $5 | $6 |")
+        self.assertEqual(re.findall("<td>(.*?)</td>", table), ['<span class="m">|x|</span>', "$5", "$5", "$6"])
 
     def test_common_markdown(self):
         for text, part in (("_a_ and __b__", "<i>a</i> and <b>b</b>"), ("~~a~~ ==b==", "<s>a</s> <mark>b</mark>"), ("snake_case_name", "snake_case_name"),

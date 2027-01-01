@@ -39,6 +39,10 @@ def width(line):
             return 0
         if unicodedata.east_asian_width(ch) in "WF":
             return 1
+        if ch in "%→←⇒⇔↔":
+            return 1
+        if ch in "−+=<>±×≈≠≤≥":
+            return .7
         return .27 if ch in " .,:;'′|!ijl()[]·" else .85 if ch in "mwMW" else .62 if ch.isupper() else .52
     return sum(one(ch) * SIZE[kind] for x, kind in pieces(line) for ch in x)
 
@@ -55,7 +59,7 @@ def wrap(line):
     """Break a line into rows that fit. A formula is never split."""
     units = []
     for i, part in enumerate(line.split("$")):
-        units += [f"${part}$"] if i % 2 else [x for x in re.split(r"(\s+)", part) if x]
+        units += [f"${part}$"] if i % 2 else [x for x in re.split(r"(\s+|[\u3040-\u30ff\u3400-\u9fff])", part) if x]
     rows = [""]
     for unit in units:
         if rows[-1] and LEFT + width(rows[-1] + unit) > WIDTH - 10 and not unit.isspace():
@@ -79,9 +83,9 @@ def sheet(lines):
         if text.count("$") % 2:
             warnings.append(f"line {i}: a $ is missing")
         outside = "".join(text.split("$")[::2])
-        if re.search(r"\^(?!\{)|_\{|\\[A-Za-z]|\^\{[^}]*\{", text) or "^{" in outside:
+        if re.search(r"\^(?!\{)|_\{|\\\S|\^\{[^}]*\{", text) or "^{" in outside or "_" in "".join(text.split("$")[1::2]):
             warnings.append(f"line {i}: something would show up literally. Inside $...$ you can write ^{{...}}, not nested; "
-                            "no subscripts and no LaTeX")
+                            "no LaTeX, and subscripts are real characters, such as V₁")
         if re.search(r"\[[^\]]*;[^\]]*\]", text):
             warnings.append(f"line {i}: looks like a matrix, which is not drawn")
         rows = wrap(text)
@@ -227,7 +231,10 @@ def load(path):
     if str(path).lower().endswith(".svg"):
         svg, reason = safe_svg(source)
         return svg, [f"Drawing not shown: {reason}"] if reason else []
-    return sheet([line.strip() for line in source.splitlines() if line.strip()])
+    lines = [line.strip() for line in source.splitlines() if line.strip()]
+    if not 1 <= len(lines) <= 99:
+        return None, [f"Sheet not shown: it has {len(lines)} lines, and 7 to 12 is the usual range"]
+    return sheet(lines)
 
 
 def main(args):

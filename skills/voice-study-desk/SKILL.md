@@ -23,7 +23,7 @@ For the demo or the setup check of this desk. It needs no notes.
    `python '<skill>/desk.py' voice-study/demo --sheet '<example>/sheet.txt' --drawing '<example>/drawing.svg' --notes '<example>/notes.md'`.
    Until they move on to something of their own, `<desk>` is `voice-study/demo` and the sheet and drawing are those two; save new files in `voice-study/demo`, never in `<example>`.
 3. **Say in a few lines** the Python version, whether this folder has Markdown notes (none is fine), and the link. The example is made up and in English: explain it in their language.
-   Invite them to say "line 3" or to answer the last line, and mention that there are others that are not about studying, such as two fridges (`what-to-buy`) or a sofa (`will-it-fit`).
+   Invite them to say "line 3" or to answer the last line (if they answer, write the second sheet then), and mention that there are others that are not about studying, such as two fridges (`what-to-buy`) or a sofa (`will-it-fit`).
 
 If Python is not found at any other time, do step 1.
 
@@ -35,8 +35,10 @@ list, prices, measurements. What changes:
 - the last line is the decision that is theirs to make, not a quiz. For health, money or law, show the facts and say who to ask.
 
 ## 1. Before the call
-**If they come with a doubt instead of a section,** search the notes of the project for it first. Show that section with `--go`, put only the step that is missing on the board, and say
-where in the notes it is. If the notes do not cover it, say so. In the chat, without a call, do the same and skip the script.
+**If they come with a doubt instead of a section,** search the notes of the project for it first. Open them at that section (step 5), put only the step that is missing on the board, even if it is under 7 lines, and say
+where in the notes it is. If the notes do not cover it, say so.
+
+**In the chat, without a call,** do all of this except the script: everything about the script, its second part or the voice is only for calls, and the table in section 3 is for both.
 
 1. **Pick one section.** The one they ask for. If it builds on something they have not seen, say so and offer that first. If you don't know, ask.
 2. **Find their notes** on it: a Markdown file, with `$...$` formulas. If they are in another format, offer to work without them or to convert that section.
@@ -54,7 +56,7 @@ where in the notes it is. If the notes do not cover it, say so. In the chat, wit
      Check it against the numbers on the lines. With a drawing, 7 or 8 short lines, so that they stay large;
    - every `--sheet` replaces the board, drawing included: pass `--drawing` again to keep it. For a call, prepare now the marked copy of the drawing for the lines where they may get lost;
    - write formulas between `$`, with `²` or `^{2}`, and real subscripts (`V₁`, not `V1`);
-   - a second sheet, up to 12 lines, repeats the first and adds what was left out and the answer. Do not show it yet.
+   - a second sheet, up to 12 lines (8 if it has a drawing: join or drop the first ones), repeats the first and adds what was left out and the answer. Do not show it yet.
 4. **Check it.** Recompute every calculation with code (SymPy, for instance) instead of trusting yourself. Check every fact against their notes or a
    source, and say which. Look at the sheet once.
 5. **Open the desk:** `python '<skill>/desk.py' <desk> --sheet lines.txt --notes notes.md --go 2.1 --view both` (`--view board` for an attempt). Give them the link it prints. They open it
@@ -95,7 +97,7 @@ where in the notes it is. If the notes do not cover it, say so. In the chat, wit
 
 ## 4. After the call
 1. Read what was said with `python '<skill>/call_log.py' --last`, not from memory.
-2. Write `voice-study/calls/YYYY-MM-DD_<topic>.md`: how far you got, their explanation in their words, their doubts, what failed, and how many times
+2. Write their log, `voice-study/calls/YYYY-MM-DD_<topic>.md` (in the chat too, when you finish a topic): how far you got, their explanation in their words, their doubts, what failed, and how many times
    they got lost or complained.
 3. Tell them one thing to practise on paper now.
 
