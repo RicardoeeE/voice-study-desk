@@ -357,7 +357,7 @@ class Desk(unittest.TestCase):
 
 class Repository(unittest.TestCase):
     def test_links_between_files_work(self):
-        for page in [*ROOT.glob("*.md"), *ROOT.glob("docs/*.md"), *ROOT.glob("examples/*.md")]:
+        for page in [*ROOT.glob("*.md"), *ROOT.glob("docs/*.md"), *ROOT.glob("examples/**/README.md")]:
             text = page.read_text(encoding="utf-8")
             for link in re.findall(r'\]\(([^)\s]+)\)|(?:src|href)="([^"]+)"', text):
                 target = (link[0] or link[1]).split("#")[0]
