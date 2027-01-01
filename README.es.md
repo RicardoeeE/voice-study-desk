@@ -1,6 +1,6 @@
 # voice-study-desk
 
-**La pizarra y tus apuntes a la vista mientras hablas con Claude Code.**
+**Claude Code como profe en pantalla: preguntas y te lo explica en una pizarra, con tus apuntes al lado.**
 
 [English](README.md) · **Español**
 
@@ -8,8 +8,8 @@
 
 <sub>La página real, con el ejemplo inventado de este repositorio. Los subtítulos dicen lo que se oiría; no es una llamada grabada.</sub>
 
-Las [conversaciones por voz de Claude Code](https://claude.com/changelog/voice-conversations-in-claude-code) van bien para repasar un tema, pero la llamada no enseña mis apuntes ni una pizarra. Yo quería ver las dos cosas mientras escucho.
-Esta skill es un apoyo para esas llamadas: una página con las dos cosas y unas pocas reglas para que la voz vaya línea a línea.
+Las [conversaciones por voz de Claude Code](https://claude.com/changelog/voice-conversations-in-claude-code) te dejan preguntar hablando, pero la llamada no enseña tus apuntes ni una pizarra.
+Esta skill añade las dos cosas. Cuando te atascas, en teoría o en un problema, Claude mira los apuntes de tu proyecto, escribe los pasos en la pizarra y los repasa contigo línea a línea.
 
 - **Pizarra:** un desarrollo en líneas numeradas, para poder decir «vuelve a la línea 5».
 - **Tus apuntes al lado:** un Markdown con fórmulas, tablas e imágenes, abierto en el apartado que toca.

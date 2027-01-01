@@ -1,6 +1,6 @@
 # voice-study-desk
 
-**See a board and your notes while you talk to Claude Code.**
+**Claude Code as your teacher on screen: you ask, and it explains on a board, with your own notes next to it.**
 
 **English** · [Español](README.es.md)
 
@@ -10,8 +10,8 @@
 
 <sub>The real page, with the made-up example in this repo. The captions show what a call would say; it is not a recorded call.</sub>
 
-[Voice conversations in Claude Code](https://claude.com/changelog/voice-conversations-in-claude-code) are handy for going over a topic, but the call does not show my notes or a board. I wanted
-to look at both while listening. This skill is an extra for those calls: one page with both, and a few rules so the voice goes line by line.
+[Voice conversations in Claude Code](https://claude.com/changelog/voice-conversations-in-claude-code) let you ask out loud, but the call does not show your notes or a
+board. This skill adds both. When you get stuck, in theory or in a problem, Claude looks at the notes in your project, writes the steps on the board and goes through them with you line by line.
 
 ## What you get
 
@@ -33,6 +33,8 @@ You need Python 3.9 or later and the Code tab of Claude Desktop, with voice conv
 Then, in the project where your notes are, ask:
 
 > Prepare a call about section 1.2 of my notes
+
+or ask about a doubt: *I don't see where the minus sign comes from in Bernoulli*.
 
 Open the link it gives you, check that you see today's section, and press **Talk to Claude**.
 

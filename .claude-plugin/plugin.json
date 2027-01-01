@@ -1,7 +1,7 @@
 {
   "name": "voice-study-desk",
-  "version": "0.3.3",
-  "description": "A study desk for Claude Code voice calls: a live board and your notes side by side.",
+  "version": "0.4.0",
+  "description": "Claude Code as your teacher on screen: it explains on a board, with your notes next to it.",
   "author": {
     "name": "RicardoeeE"
   },

@@ -1,6 +1,6 @@
 {
   "name": "voice-study-desk",
-  "description": "A study desk for Claude Code voice calls: a live board and your notes side by side.",
+  "description": "Claude Code as your teacher on screen: it explains on a board, with your notes next to it.",
   "owner": {
     "name": "RicardoeeE"
   },
@@ -8,7 +8,7 @@
     {
       "name": "voice-study-desk",
       "source": "./",
-      "description": "A study desk for Claude Code voice calls: a live board and your notes side by side."
+      "description": "Claude Code as your teacher on screen: it explains on a board, with your notes next to it."
     }
   ]
 }

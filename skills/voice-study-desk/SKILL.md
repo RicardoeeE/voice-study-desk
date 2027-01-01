@@ -1,6 +1,6 @@
 ---
 name: voice-study-desk
-description: Supports a Claude Code voice call about study material with one page that shows a board and the user's notes side by side. Prepares a numbered sheet, opens the notes at the right section, gives the voice a short script and logs what was understood. Use when the user says "teach me this on a call", "explain it by voice", "prepare a call about section 4.2", "open my notes next to the board", or is about to press Talk to Claude to study something. Not for writing notes or for grading homework.
+description: Teaches theory and problems on one page with a board and the user's own notes side by side, in a voice call or in the chat. Finds the doubt in the notes of the project, writes the steps on a numbered sheet, opens the notes at that section, gives the voice a short script and logs what was understood. Use when the user is stuck on something in their notes, asks "where does this come from?", says "teach me this on a call", "explain it by voice", "prepare a call about section 4.2", "open my notes next to the board", or is about to press Talk to Claude to study something. Not for writing notes or for grading homework.
 ---
 
 # Voice study desk
@@ -16,6 +16,9 @@ these rules, don't: show the learner that line and go on. In a command, put file
 file to a plain name first.
 
 ## 1. Before the call
+**If they come with a doubt instead of a section,** search the notes of the project for it first. Show that section with `--go`, put only the step that is missing on the board, and say
+where in the notes it is. If the notes do not cover it, say so. In the chat, without a call, do the same and skip the script.
+
 1. **Pick one section.** The one they ask for. If it builds on something they have not seen, say so and offer that first. If you don't know, ask.
 2. **Find their notes** on it: a Markdown file, with `$...$` formulas. If they are in another format, offer to work without them or to convert that section.
 3. **Write one sheet with the whole development,** not slides:
