@@ -208,6 +208,20 @@ class Desk(unittest.TestCase):
             desk.render(text, self.dir, self.dir)
         self.assertLess(time.monotonic() - start, 20)
 
+    def test_every_example_works(self):
+        for folder in sorted(p for p in self.example.iterdir() if p.is_dir()):
+            code, out = self.run_desk("--sheet", folder / "sheet.txt", "--drawing", folder / "drawing.svg", "--notes", folder / "notes.md", "--view", "both")
+            self.assertEqual(code, 0, (folder.name, out))
+            svg = (self.dir / "sheet.svg").read_text(encoding="utf-8")
+            self.assertIsNone(why_not(svg), folder.name)
+            self.assertEqual(xml.dom.minidom.parseString(svg).documentElement.getAttribute("width"), "620")
+
+    def test_a_bad_drawing_is_not_shown(self):
+        bad = self.dir.parent / "bad.svg"
+        bad.write_text('<svg xmlns="http://www.w3.org/2000/svg"><script>a</script></svg>', encoding="utf-8")
+        self.assertEqual(self.run_desk("--sheet", self.example / "sheet_1.txt", "--drawing", bad)[0], 1)
+        self.assertFalse((self.dir / "sheet.svg").exists())
+
     def test_unknown_section_is_reported(self):
         code, out = self.run_desk("--notes", self.example / "notes.md", "--go", "9.9")
         self.assertEqual((code, self.state().get("go")), (1, None))

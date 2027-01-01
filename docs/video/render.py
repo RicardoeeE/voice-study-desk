@@ -21,23 +21,37 @@ SIZE = {"width": 1280, "height": 720}
 
 def stills():
     STILLS.mkdir(exist_ok=True)
+    example = ROOT / "example"
     with tempfile.TemporaryDirectory() as d, sync_playwright() as p:
-        def desk(*args):
-            subprocess.run([sys.executable, str(ROOT / "skills/voice-study-desk/desk.py"), d, *map(str, args)], check=True, capture_output=True)
+        def desk(*args):  # its exit code is 1 when a sheet has fewer lines than usual
+            subprocess.run([sys.executable, str(ROOT / "skills/voice-study-desk/desk.py"), d, *map(str, args)], capture_output=True)
         browser = p.chromium.launch(channel="chrome")
         page = browser.new_page(viewport=SIZE, device_scale_factor=3)
-        shot = lambda name: (page.wait_for_timeout(4200), page.screenshot(path=str(STILLS / f"{name}.png")))
-        desk("--sheet", ROOT / "example/sheet_1.txt", "--notes", ROOT / "example/notes.md", "--go", "1.2", "--view", "both")
+
+        def shot(name, wait=1500):
+            page.wait_for_timeout(wait)
+            page.screenshot(path=str(STILLS / f"{name}.png"))
+        thermo, part = example / "thermodynamics", Path(d) / "part.txt"
+        desk("--notes", thermo / "notes.md", "--go", "2.1", "--view", "both")
         page.goto((Path(d) / "desk.html").as_uri())
-        shot("both")
-        box = page.locator("nav button").first.bounding_box()
-        k = 1536 / SIZE["width"]
-        (STILLS / "board.js").write_text(f"window.BOARD=[{(box['x'] + box['width'] / 2) * k:.0f},{(box['y'] + box['height'] / 2) * k:.0f}]", encoding="utf-8")
-        page.locator("nav button").first.click()
-        page.mouse.move(5, 700)
-        shot("board")
-        desk("--sheet", ROOT / "example/sheet_2.txt", "--view", "both")
-        shot("solution")
+        shot("thermo0", 4200)
+        lines = (thermo / "sheet.txt").read_text(encoding="utf-8").splitlines()
+        for n in range(1, len(lines)):  # the last one is the question, which comes later
+            part.write_text("\n".join(lines[:n]), encoding="utf-8")
+            desk("--sheet", part, "--drawing", thermo / "drawing.svg")
+            shot(f"thermo{n}")
+        slow = (thermo / "sheet_line_3.txt").read_text(encoding="utf-8").splitlines()
+        for n in range(1, len(slow) + 1):
+            part.write_text("\n".join(slow[:n]), encoding="utf-8")
+            desk("--sheet", part, "--drawing", thermo / "drawing.svg")
+            shot(f"slow{n}")
+        desk("--sheet", thermo / "sheet.txt", "--drawing", thermo / "drawing.svg", "--view", "board")
+        shot("question")
+        for name, folder, go in (("circuit", "circuits", "3.1"), ("algebra", "linear-algebra", "4.1")):
+            desk("--sheet", example / folder / "sheet.txt", "--drawing", example / folder / "drawing.svg", "--notes", example / folder / "notes.md", "--go", go, "--view", "both")
+            shot(name, 5200)
+        desk("--sheet", example / "sheet_1.txt", "--notes", example / "notes.md", "--go", "1.2", "--view", "both")
+        shot("bernoulli", 5200)
         browser.close()
 
 
@@ -46,7 +60,6 @@ def shoot(job):
         browser = p.chromium.launch(channel="chrome")
         page = browser.new_page(viewport={"width": 1920, "height": 1080})
         page.goto((HERE / "edit.html").as_uri())
-        page.add_script_tag(path=str(STILLS / "board.js"))
         page.wait_for_function("[...document.images].every(i => i.complete && i.naturalWidth)")
         for t, name in job:
             page.evaluate("t => draw(t)", t)
@@ -67,9 +80,9 @@ def video():
         list(pool.map(shoot, [frames[k::WORKERS] for k in range(WORKERS)]))
     source = ["-framerate", FPS, "-i", FRAMES / "%05d.jpg"]
     ffmpeg(*source, "-vf", "scale=in_range=full:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-movflags", "+faststart", HERE.parent / "desk.mp4")
-    ffmpeg("-ss", "3.2", "-t", "28.6", *source, "-vf", "fps=8,scale=960:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=80[p];[b][p]paletteuse=dither=none:diff_mode=rectangle",
+    ffmpeg("-t", "43.6", *source, "-vf", "fps=5,scale=960:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=80[p];[b][p]paletteuse=dither=none:diff_mode=rectangle",
            HERE.parent / "desk.gif")
-    ffmpeg("-i", STILLS / "both.png", "-vf", "scale=1440:-1", HERE.parent / "desk.png")
+    ffmpeg("-i", STILLS / "thermo6.png", "-vf", "scale=1440:-1", HERE.parent / "desk.png")
 
 
 if __name__ == "__main__":

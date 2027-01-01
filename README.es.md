@@ -1,6 +1,6 @@
 # voice-study-desk
 
-**Claude Code como profe en pantalla: preguntas y te lo explica en una pizarra, con tus apuntes al lado.**
+**Una pizarra para Claude Code: te explica la duda paso a paso junto a tus apuntes y luego te pregunta.**
 
 [English](README.md) · **Español**
 
@@ -8,13 +8,15 @@
 
 <sub>La página real, con el ejemplo inventado de este repositorio. Los subtítulos dicen lo que se oiría; no es una llamada grabada.</sub>
 
-Las [conversaciones por voz de Claude Code](https://claude.com/changelog/voice-conversations-in-claude-code) te dejan preguntar hablando, pero la llamada no enseña tus apuntes ni una pizarra.
-Esta skill añade las dos cosas. Cuando te atascas, en teoría o en un problema, Claude mira los apuntes de tu proyecto, escribe los pasos en la pizarra y los repasa contigo línea a línea.
+Un chat contesta una duda con un muro de texto. Una [llamada de voz](https://claude.com/changelog/voice-conversations-in-claude-code) te lee fórmulas que no ves. Con esta skill preguntas, sobre teoría o sobre un problema, y Claude mira los
+apuntes de tu proyecto, pone los pasos en una pizarra y abre tus apuntes al lado. Si te pierdes, dices «línea 3» y te explica la línea 3.
 
-- **Pizarra:** un desarrollo en líneas numeradas, para poder decir «vuelve a la línea 5».
+Funciona en el chat y en llamada. La skill es gratis; necesitas Claude Code.
+
+- **Pizarra:** los pasos en líneas numeradas y, si ayuda, un dibujo encima: un diagrama p-V, un circuito, unos vectores.
 - **Tus apuntes al lado:** un Markdown con fórmulas, tablas e imágenes, abierto en el apartado que toca.
 - **Claude puede cambiarla durante la llamada:** otra hoja o un salto a otro apartado. Un botón esconde los apuntes cuando te pregunta.
-- **Un guion para la voz:** trozos cortos y una pregunta final que tiene orden de no contestar por ti.
+- **Una pregunta al final, para ti.** Claude tiene orden de esperar tu respuesta. Si le pides la solución, te la enseña: es una instrucción, no un candado.
 - **Una nota al colgar,** que escribe Claude desde la transcripción: hasta dónde has llegado, tu explicación y tus dudas.
 
 ## Probarla

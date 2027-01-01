@@ -1,0 +1,4 @@
+Line 3, slower. $T$ is constant, so $p·V$ is too
+Point 1:  $p·V = 200·1 = 200$
+Point 2:  $p·V = 67·3 ≈ 200$
+blue: Anywhere on the curve:  $p = 200/V$

@@ -1,0 +1,7 @@
+A gas expands. Its temperature stays the same
+blue: The work is the area under the curve
+$W = ∫p dV$,  and here  $p = p₁V₁/V$
+blue: So  $W = p₁V₁·ln(V₂/V₁)$
+$p₁V₁ = 200 kPa · 1 L = 200 J$
+$W = 200·ln(3/1) = 220 J$
+green: To get twice the work, what must $V₂$ be?

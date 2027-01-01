@@ -27,6 +27,8 @@ where in the notes it is. If the notes do not cover it, say so. In the chat, wit
    - short lines, about 45 characters. Longer ones wrap, up to three rows;
    - the last line is a question, and **neither the sheet nor the script answers it**. The safest one asks them to use the idea on a new case:
      "what would u be with y cubed?", not "what did we do?". If the answer is already there, change the question;
+   - if a figure explains it better (a p-V diagram, a circuit, vectors, a free body), draw it as an SVG with large text and put it above the lines:
+     `--sheet lines.txt --drawing figure.svg`. Check it against the numbers on the lines;
    - a second sheet, up to 12 lines, repeats the first and adds the answer. Do not show it yet.
 4. **Check it.** Recompute every calculation with code (SymPy, for instance) instead of trusting yourself. Check every fact against their notes or a
    source, and say which. Look at the sheet once.
@@ -60,7 +62,7 @@ where in the notes it is. If the notes do not cover it, say so. In the chat, wit
 | "I'm lost" | Ask on which line. Repeat only that one, shorter. If that fails, go back one line |
 | "Where does that come from?" | Point to the line, or to the section of the notes: `--go 2.1`. If there isn't one, a line is missing: add it |
 | "Show me the general case" | The general formula alone on the board, then where it comes from |
-| "Just give me the solution" | On the board, step by step, right away. Don't answer with another question. Log it as "shown" |
+| "Just give me the solution" | On the board, step by step, right away. Don't answer with another question. Then have them redo that step without looking. Log it as "shown" |
 | "I can't see it" | Give the link to the desk again. If it still fails, put the sheet in the chat |
 | A drawing is not ready | "I'm drawing it". Say it is there only once it is |
 | "Slower" | One sentence per chunk |

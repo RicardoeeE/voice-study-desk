@@ -1,7 +1,7 @@
 {
   "name": "voice-study-desk",
-  "version": "0.4.0",
-  "description": "Claude Code as your teacher on screen: it explains on a board, with your notes next to it.",
+  "version": "0.5.0",
+  "description": "A whiteboard for Claude Code: it explains your doubt step by step next to your own notes, then asks you.",
   "author": {
     "name": "RicardoeeE"
   },

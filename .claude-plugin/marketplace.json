@@ -1,6 +1,6 @@
 {
   "name": "voice-study-desk",
-  "description": "Claude Code as your teacher on screen: it explains on a board, with your notes next to it.",
+  "description": "A whiteboard for Claude Code: it explains your doubt step by step next to your own notes, then asks you.",
   "owner": {
     "name": "RicardoeeE"
   },
@@ -8,7 +8,7 @@
     {
       "name": "voice-study-desk",
       "source": "./",
-      "description": "Claude Code as your teacher on screen: it explains on a board, with your notes next to it."
+      "description": "A whiteboard for Claude Code: it explains your doubt step by step next to your own notes, then asks you."
     }
   ]
 }

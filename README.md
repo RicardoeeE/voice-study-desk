@@ -1,24 +1,27 @@
 # voice-study-desk
 
-**Claude Code as your teacher on screen: you ask, and it explains on a board, with your own notes next to it.**
+**A whiteboard for Claude Code: it explains your doubt step by step next to your own notes, then asks you.**
 
 **English** · [Español](README.es.md)
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) ![Python packages: none](https://img.shields.io/badge/python_packages-none-2ea44f) ![Status: early](https://img.shields.io/badge/status-early-orange)
 
-<img src="docs/desk.gif" alt="The study desk. On the left, a numbered sheet about a Bernoulli equation; on the right, notes on the same section. The notes hide for the question, and then both sides come back with the solution" width="860">
+<img src="docs/desk.gif" alt="A question about work in thermodynamics. The board fills with a p-V diagram and numbered steps, next to the notes. The learner gets lost on line 3, and the board explains that line. Then a circuit, eigenvectors and a differential equation" width="860">
 
-<sub>The real page, with the made-up example in this repo. The captions show what a call would say; it is not a recorded call.</sub>
+<sub>The real page, with the made-up examples in this repo. The captions show what a call would say; it is not a recorded call. <a href="docs/desk.mp4">Watch as MP4</a>.</sub>
 
-[Voice conversations in Claude Code](https://claude.com/changelog/voice-conversations-in-claude-code) let you ask out loud, but the call does not show your notes or a
-board. This skill adds both. When you get stuck, in theory or in a problem, Claude looks at the notes in your project, writes the steps on the board and goes through them with you line by line.
+A chat answers a doubt with a wall of text. [A voice call](https://claude.com/changelog/voice-conversations-in-claude-code) reads you formulas you can't see. With this skill you ask, in theory or in a problem, and Claude looks in
+the notes of your project, puts the steps on a board and opens your notes beside them. When you get lost you say "line 3", and it explains line 3.
+
+It works in the chat or in a voice call. The skill is free; you need [Claude Code](https://code.claude.com).
 
 ## What you get
 
-- **A board:** one development in numbered lines, so "go back to line 5" means something.
+- **A board:** the steps in numbered lines, with a drawing above when it helps: a p-V diagram, a circuit, vectors.
 - **Your notes next to it:** a Markdown file with formulas, tables and images, opened at the section you ask for.
 - **A page that Claude can change during the call:** a new sheet, or a jump to another section. One button hides the notes when it asks you something.
-- **A script for the voice:** short chunks, and a question at the end that it is told not to answer for you.
+- **A question at the end, for you.** Claude is told to wait for your answer. If you ask for the solution, it shows it: this is an instruction, not a lock.
+- **Rules for the voice:** short chunks, and no sums out loud: they go on the board.
 - **A note after the call,** written by Claude from the transcript: how far you got, your explanation and your doubts.
 
 ## Try it
@@ -49,10 +52,12 @@ Open the link it gives you, check that you see today's section, and press **Talk
 ```
 git clone https://github.com/RicardoeeE/voice-study-desk
 cd voice-study-desk
-python skills/voice-study-desk/desk.py desk --sheet example/sheet_1.txt --notes example/notes.md --go 1.2
+cd example/thermodynamics
+python ../../skills/voice-study-desk/desk.py desk --sheet sheet.txt --drawing drawing.svg --notes notes.md --go 2.1
 ```
 
-Run it again with `--sheet example/sheet_2.txt` and the open page changes. If `python` is not found, use `python3`.
+Run it again with `--sheet sheet_line_3.txt` and the open page changes. There are also [circuits](example/circuits), [linear algebra](example/linear-algebra) and
+[differential equations](example). If `python` is not found, use `python3`.
 
 ## Where it comes from
 
@@ -61,6 +66,15 @@ board" is there because that is where I kept getting lost.
 
 The notes are the other half. I am refining a way to make them, always in the same shape: idea, formula, why, method and typical mistake. [The example](example/notes.md) follows it, but yours
 can have any shape.
+
+## Why not just ask Claude?
+
+You can, and a good prompt gets you most of the teaching. What this adds is what a prompt can't: the board and your notes side by side, lines you can point at, drawings, and a page that changes while you talk.
+
+If your notes don't cover the doubt, Claude is told to say so. It can still be wrong: check it, like any explanation.
+
+**Similar tools.** There are others, and some do more: [learnly.sh](https://github.com/Taz33m/learnly.sh) and [teach](https://github.com/aidenwboudr/teach) are whole tutors for Claude Code, with lessons and review. This one is smaller: one doubt, your notes,
+one page, no extra keys or models to install.
 
 ## What research says, for and against
 

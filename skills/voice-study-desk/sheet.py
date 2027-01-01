@@ -181,6 +181,32 @@ def rebuild_svg(source):
     return ET.tostring(root, encoding="unicode"), None
 
 
+def size(root):
+    """Width and height of a drawing, from its viewBox or its own size."""
+    box = re.split(r"[\s,]+", root.get("viewBox", "").strip())
+    w, h = box[2:] if len(box) == 4 else (root.get("width", ""), root.get("height", ""))
+    w, h = (float(m[0]) if (m := re.match(r"\d+(?:\.\d+)?", x)) else 0 for x in (w, h))
+    return (w, h) if w and h else (WIDTH, WIDTH * .6)
+
+
+def with_drawing(lines_svg, drawing_svg, most=400):
+    """Put a drawing above the numbered lines, both already checked."""
+    top, low = ET.fromstring(drawing_svg), ET.fromstring(lines_svg)
+    w, h = size(top)
+    k = min((WIDTH - 40) / w, most / h)
+    if not top.get("viewBox"):
+        top.set("viewBox", f"0 0 {w:g} {h:g}")
+    head = h * k + 24
+    for e, x, y, ew, eh in ((top, (WIDTH - w * k) / 2, 12, w * k, h * k), (low, 0, head, WIDTH, size(low)[1])):
+        for name, value in zip(("x", "y", "width", "height"), (x, y, ew, eh)):
+            e.set(name, f"{value:.1f}")
+    total = head + size(low)[1]
+    root = ET.Element(SVG + "svg", {"width": str(WIDTH), "height": f"{total:.0f}", "viewBox": f"0 0 {WIDTH} {total:.0f}"})
+    ET.SubElement(root, SVG + "rect", {"width": str(WIDTH), "height": f"{total:.0f}", "fill": "#ffffff"})
+    root.extend((top, low))
+    return ET.tostring(root, encoding="unicode")
+
+
 def load(path):
     """Read a list of lines, or an SVG of your own. Return (svg or None, warnings)."""
     source = Path(path).read_text(encoding="utf-8-sig")

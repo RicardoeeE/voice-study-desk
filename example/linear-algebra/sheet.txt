@@ -1,0 +1,7 @@
+$A$ sends (x, y) to (2x + y, x + 2y)
+(1, 0) goes to (2, 1): it turns
+blue: (1, 1) goes to (3, 3): it only stretches
+blue: That is an eigenvector. Its eigenvalue is 3
+In general:  $A·v = λ·v$,  with  $v ≠ 0$
+So  $det(A − λI) = 0$  gives every  $λ$
+green: Where does (1, −1) go? What is its $λ$?

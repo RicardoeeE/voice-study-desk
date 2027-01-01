@@ -4,6 +4,7 @@
   python desk.py DIR --go 2.3                      the open page jumps to that section (a number, or words of its title)
   python desk.py DIR --view board|both|notes       hide or show a side
   python desk.py DIR --sheet lines.txt             change the board (a list of lines, or an .svg)
+  python desk.py DIR --sheet lines.txt --drawing figure.svg   the same, with a drawing above the lines
   python desk.py DIR --serve [PORT]                also offer it at a private address of this computer (Ctrl+C stops it)
 
 Open DIR/desk.html once; it follows every change. The notes are only read; their local images are copied to DIR/media.
@@ -357,10 +358,13 @@ def main(argv=None):
     p.add_argument("dir", type=Path)
     p.add_argument("--notes", type=Path)
     p.add_argument("--sheet", type=Path)
+    p.add_argument("--drawing", type=Path)
     p.add_argument("--go")
     p.add_argument("--serve", type=int, nargs="?", const=8765, metavar="PORT")
     p.add_argument("--view", choices=["board", "both", "notes"])
     a = p.parse_args(argv)
+    if a.drawing and not a.sheet:
+        p.error("--drawing goes with --sheet")
     page, now = a.dir / "desk.html", a.dir / "now.js"
     state = json.loads(now.read_text(encoding="utf-8")[5:-1]) if now.is_file() else {"notes": "", "sheet": ""}
     code = 0
@@ -369,6 +373,12 @@ def main(argv=None):
         if svg is None:
             print("\n".join(warnings))
             return 1
+        if a.drawing:
+            drawing, problems = sheets.load(a.drawing) if a.drawing.suffix.lower() == ".svg" else (None, ["--drawing takes an .svg"])
+            if drawing is None:
+                print("\n".join(problems))
+                return 1
+            svg = sheets.with_drawing(svg, drawing)
         write(a.dir / "sheet.svg", svg)
         state["sheet"] = uuid.uuid4().hex[:8]
         print("\n".join(warnings) or "Sheet OK")

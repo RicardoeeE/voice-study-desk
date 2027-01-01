@@ -1,0 +1,7 @@
+There is one path, so there is one current
+$R = 2 + 4 = 6 Ω$
+blue: $i = 12/6 = 2 A$
+blue: $u₂ = 4·2 = 8 V$
+Check:  $u₁ = 2·2 = 4 V$  and  $4 + 8 = 12$
+In one step:  $u₂ = 12·4/6$
+green: Swap them. Does $i$ change? And $u₂$?
