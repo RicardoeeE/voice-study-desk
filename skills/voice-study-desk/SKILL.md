@@ -41,7 +41,8 @@ list, prices, measurements. What changes:
 the first page alone.
 
 **If the doubt is about an exercise they tried,** solve it yourself first, then see what they got right and where it went wrong. Prepare a drawing or sheet per step and one of their mistake next to the right step:
-it may well be the first thing they ask about. On screen, never show a result you are about to ask for.
+it may well be the first thing they ask about. Stop the sheet and the script at the corrected step: the last line asks
+them to finish from there. Don't give the final result unless they ask for it.
 
 **If they come with a doubt instead of a section,** search the notes of the project for it first. Open them at that section (step 5), put only the step that is missing on the board, even if it is under 7 lines, and say
 where in the notes it is. If the notes do not cover it, say so.
