@@ -194,8 +194,8 @@ def only_inside(css):
     """Rewrite the styles of a drawing so that they reach the drawing and not the lines below. bad_css() has already refused every @rule."""
     rules = []
     for names, values in re.findall(r"([^{}]*)\{([^{}]*)\}", re.sub(r"/\*.*?\*/", " ", css, flags=re.S)):
-        names = [n.strip() for n in re.split(r",(?![^(]*\))", names)]
-        if all(names) and not re.search(r"[\"']", "".join(names)):
+        names = [re.sub(r":root\b", ".drawing", n.strip()) for n in re.split(r",(?![^(]*\))", names)]
+        if all(names) and not re.search(r"[\"']", re.sub(r"=\s*([\"'])[\w .:#-]*\1", "", "".join(names))):
             rules.append(", ".join(f"{n}:where(.drawing, .drawing *)" for n in names) + " {" + values + "}")
     return "\n".join(rules)
 

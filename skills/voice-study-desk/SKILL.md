@@ -48,7 +48,7 @@ where in the notes it is. If the notes do not cover it, say so. In the chat, wit
      "what would u be with y cubed?", not "what did we do?". If the answer is already there, change the question;
    - **an attempt first, only for studying and only if the idea is not new to them:** their log shows they explained it or did it, or they ask to practise. Offer it once, in the chat, before
      anything is on screen: "Want to try it first? Say no, or 'show me the rest' whenever you like." If they asked to practise, that is already a yes. If they accept, stop the first sheet just before the step that carries
-     the idea, ask for that step, and open the desk with `--view board`: the notes hold the answer. Fewer than 7 lines is fine here, though `desk.py` warns. After a miss, one small hint; after a second, the second sheet.
+     the idea, ask for that step, and open the desk with `--view board`: the notes hold the answer. Fewer than 7 lines is fine here: `desk.py` warns and exits with 1, but the board is there. After a miss, one small hint; after a second, the second sheet.
      If the idea is new, they are lost or they asked where that step comes from, explain it whole. Never require an attempt;
    - put a drawing above the lines whenever the thing has a shape (a curve, a circuit, vectors, a room, a timetable): an SVG with large text, `--sheet lines.txt --drawing figure.svg`.
      Check it against the numbers on the lines. With a drawing, 7 or 8 short lines, so that they stay large;
@@ -57,7 +57,7 @@ where in the notes it is. If the notes do not cover it, say so. In the chat, wit
    - a second sheet, up to 12 lines, repeats the first and adds what was left out and the answer. Do not show it yet.
 4. **Check it.** Recompute every calculation with code (SymPy, for instance) instead of trusting yourself. Check every fact against their notes or a
    source, and say which. Look at the sheet once.
-5. **Open the desk:** `python <skill>/desk.py <desk> --sheet lines.txt --notes notes.md --go 2.1 --view both`. Give them the link it prints. They open it
+5. **Open the desk:** `python '<skill>/desk.py' <desk> --sheet lines.txt --notes notes.md --go 2.1 --view both` (`--view board` for an attempt). Give them the link it prints. They open it
    once, in a browser on a second screen or next to the chat, and it follows every change. If they want it inside the Claude app instead, run the
    same command with `--serve` in the background and open the http link in the app's browser pane. Ask which title they see on the right, to be sure it is today's.
 6. **Send the script as your last message before the call,** word for word and only up to the question. Add nothing after it: the voice
@@ -72,7 +72,7 @@ where in the notes it is. If the notes do not cover it, say so. In the chat, wit
 - **It ends at the question.** That chunk starts with "Press Board, at the top", because the notes may hold the answer.
   The last rule: don't say whether the answer is right; say "let me check" and pass the exact words to the session.
 - Write the second part in another file and do not send it yet. It starts with "Press Both". The first part never contains the answer.
-- Check both with `python <skill>/sheet.py --script script.md`.
+- Check both with `python '<skill>/sheet.py' --script script.md`.
 
 ## 3. During the call
 - **Do nothing else.** No other tasks and no subagents: the voice would announce them in the middle of the lesson.
@@ -84,7 +84,7 @@ where in the notes it is. If the notes do not cover it, say so. In the chat, wit
 
 | If they say | Do |
 |---|---|
-| "I'm lost", "line 3" | Ask on which line, if they didn't say. Repeat only that one, shorter. If that fails, go back one line. If the line has its part in the drawing, show the **same** sheet with a copy of the drawing where that part stands out: thicker lines and a colour the drawing does not use (`--sheet <same file> --drawing line_3.svg`), and say which part it is. Skip it if they have moved on |
+| "I'm lost", "line 3" | Ask on which line, if they didn't say. Repeat only that one, shorter. If that fails, go back one line. If the line has its part in the drawing, save a copy of the drawing as `line_3.svg` where that part stands out, with thicker lines and a colour the drawing does not use, and show it over the sheet that is on the board now (`--sheet <that same file> --drawing line_3.svg`), and say which part it is. Skip it if they have moved on |
 | "Where does that come from?" | Point to the line, or to the section of the notes: `--go 2.1`. If there isn't one, a line is missing: add it |
 | "Show me the general case" | The general formula alone on the board, then where it comes from |
 | "Just give me the solution", "show me the rest" | On the board, step by step, right away. Don't answer with another question. If they are studying, then offer, once, to redo that step without looking. Log it as "shown" |
@@ -94,7 +94,7 @@ where in the notes it is. If the notes do not cover it, say so. In the chat, wit
 | They want to do an exercise instead, in the middle of a call | Drop the script. The statement goes on the board, then one step at a time, each written down before it is discussed |
 
 ## 4. After the call
-1. Read what was said with `python <skill>/call_log.py --last`, not from memory.
+1. Read what was said with `python '<skill>/call_log.py' --last`, not from memory.
 2. Write `voice-study/calls/YYYY-MM-DD_<topic>.md`: how far you got, their explanation in their words, their doubts, what failed, and how many times
    they got lost or complained.
 3. Tell them one thing to practise on paper now.

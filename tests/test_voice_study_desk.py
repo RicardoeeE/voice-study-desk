@@ -178,6 +178,7 @@ class Desk(unittest.TestCase):
         for rule in style.splitlines():
             self.assertTrue(rule.split(" {")[0].endswith(inside), rule)
         self.assertEqual([e.get("class") for e in root if e.tag.endswith("svg")], ["a drawing", None])
+        self.assertEqual(sheet.only_inside("""[a="b c"] :root{x:y} [a="]{x:y}"""), f"""[a="b c"] .drawing{inside} {{x:y}}""")
 
     def test_drawings_are_rebuilt(self):
         ns = 'xmlns="http://www.w3.org/2000/svg"'
