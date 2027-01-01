@@ -1,5 +1,10 @@
 # Changes
 
+## 0.7.1
+- A file that is not in UTF-8 is named in the message, which says what to do.
+- The warning about too many rows says that a long line takes two or more.
+- Each example has its own page, and the decisions behind the project are in [docs/DECISIONES.md](docs/DECISIONES.md).
+
 ## 0.7.0
 **New**
 - "Show me the demo" checks Python, says if it is missing and prepares an example. No notes needed.

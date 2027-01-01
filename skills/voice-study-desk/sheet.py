@@ -225,9 +225,16 @@ def with_drawing(lines_svg, drawing_svg, most=400):
     return ET.tostring(root, encoding="unicode")
 
 
+def read(path):
+    try:
+        return Path(path).read_text(encoding="utf-8-sig")
+    except UnicodeDecodeError:
+        raise UnicodeError(f"{Path(path).name} is not in UTF-8: open it and save it as UTF-8") from None
+
+
 def load(path):
     """Read a list of lines, or an SVG of your own. Return (svg or None, warnings)."""
-    source = Path(path).read_text(encoding="utf-8-sig")
+    source = read(path)
     if str(path).lower().endswith(".svg"):
         svg, reason = safe_svg(source)
         return svg, [f"Drawing not shown: {reason}"] if reason else []
@@ -239,7 +246,7 @@ def load(path):
 
 def main(args):
     if len(args) == 2 and args[0] == "--script":
-        rows = list(check_script(Path(args[1]).read_text(encoding="utf-8-sig")))
+        rows = list(check_script(read(args[1])))
         for title, words, problems in rows:
             print(f"{title:<22}{words:>3} words  {'CHECK: ' + ', '.join(problems) if problems else 'OK'}")
         if not rows:
@@ -260,4 +267,4 @@ if __name__ == "__main__":
     try:
         sys.exit(main(sys.argv[1:]))
     except (OSError, UnicodeError) as e:
-        sys.exit(f"Could not read or write a file (text files must be UTF-8): {e}")
+        sys.exit(f"Could not read or write a file: {e}")

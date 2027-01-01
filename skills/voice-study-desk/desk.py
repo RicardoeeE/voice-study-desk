@@ -400,7 +400,7 @@ def main(argv=None):
                 return 1
             rows = sheets.size(sheets.ET.fromstring(svg))[1] / sheets.STEP
             if rows > 8.5:
-                warnings.append("with a drawing above, this many rows look small: use 7 or 8 short lines")
+                warnings.append("with a drawing above, this many rows look small: use 7 or 8 short lines (a long line takes two rows or more)")
             svg = sheets.with_drawing(svg, drawing)
         write(a.dir / "sheet.svg", svg)
         state["sheet"] = uuid.uuid4().hex[:8]
@@ -411,7 +411,7 @@ def main(argv=None):
     if a.notes or not page.is_file():
         if a.notes and a.notes.stat().st_size > MAX_NOTES:
             p.error("the notes are over 2 MB: open one section or chapter")
-        text = re.sub(r"\A---\n.*?\n---\n", "", a.notes.read_text(encoding="utf-8-sig"), flags=re.S) if a.notes else "# Your notes\n\nNo notes yet. Ask Claude to open them here."
+        text = re.sub(r"\A---\n.*?\n---\n", "", sheets.read(a.notes), flags=re.S) if a.notes else "# Your notes\n\nNo notes yet. Ask Claude to open them here."
         base = a.notes.resolve().parent if a.notes else a.dir.resolve()
         state["notes"] = uuid.uuid4().hex[:8]
         values = {"@NONCE@": secrets.token_urlsafe(16), "@DOC@": js(str(a.notes.resolve()) if a.notes else ""), "@NOTES@": js(state["notes"]), "@BODY@": render(text, base, a.dir)}
@@ -448,4 +448,4 @@ if __name__ == "__main__":
     try:
         sys.exit(main())
     except (OSError, ValueError) as e:
-        sys.exit(f"Could not read or write a file (text files must be UTF-8): {e}")
+        sys.exit(f"Could not read or write a file: {e}")

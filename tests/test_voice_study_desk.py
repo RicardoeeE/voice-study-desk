@@ -144,6 +144,8 @@ class Desk(unittest.TestCase):
                 answer.read()
                 self.assertEqual(answer.status, status, (path, headers))
                 self.assertIsNone(answer.getheader("Access-Control-Allow-Origin"))
+                if status == 200:
+                    self.assertEqual(answer.getheader("Content-Security-Policy") == "frame-ancestors 'none'", path.endswith("/desk.html"), path)
                 con.close()
             server.shutdown()
 
@@ -236,6 +238,22 @@ class Desk(unittest.TestCase):
                 self.assertNotRegex(out, r'<[^>]*(evil|pwn)[^>]*>', text)
         self.assertFalse([p for p in seen if not p.startswith(str(self.dir))], seen)
 
+    def test_big_images_are_not_shown(self):
+        self.dir.mkdir(parents=True)
+        (self.dir / "ok.png").write_bytes(b"x" * 3)
+        (self.dir / "big.png").write_bytes(b"x" * 4)
+        with mock.patch.object(desk, "MAX_BYTES", 3):
+            out = desk.render("![a](ok.png) ![b](big.png)", self.dir, self.dir)
+        self.assertEqual((out.count("<img"), "[b: not shown]" in out), (1, True))
+
+    def test_a_file_that_is_not_utf8_is_named(self):
+        bad = self.dir.parent / "notes.md"
+        bad.write_bytes(bytes([0xF1]))
+        for f, args in ((desk.main, (str(self.dir), "--notes", str(bad))), (desk.main, (str(self.dir), "--sheet", str(bad))),
+                        (sheet.main, ("--script", str(bad)))):
+            with self.assertRaisesRegex(UnicodeError, "notes.md is not in UTF-8: open it and save it as UTF-8"):
+                run(f, *args)
+
     def test_bad_drawings_do_not_stop_it(self):
         self.dir.mkdir(parents=True)
         (self.dir / "latin.svg").write_bytes("<svg>\u00f1</svg>".encode("latin-1"))
@@ -275,6 +293,7 @@ class Desk(unittest.TestCase):
         code, out = self.run_desk("--sheet", long, "--drawing", self.example.parent / "circuits/drawing.svg")
         self.assertEqual(code, 1)
         self.assertIn("look small", out)
+        self.assertIn("a long line takes two rows", out)
 
     def test_a_bad_drawing_is_not_shown(self):
         bad = self.dir.parent / "bad.svg"

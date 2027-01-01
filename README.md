@@ -110,7 +110,7 @@ No. The page opens only on the computer where Claude Code runs.
 Yes, and some do more. [learnly.sh](https://github.com/Taz33m/learnly.sh) and [teach](https://github.com/aidenwboudr/teach) are whole tutors for Claude Code, with lessons and review. This one is small on purpose: one doubt, your notes, one page.
 </details>
 
-[Known limits](docs/limits.md) · [Changes](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
+[Known limits](docs/limits.md) · [Decisions](docs/DECISIONES.md) · [Changes](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
 
 ---
 
